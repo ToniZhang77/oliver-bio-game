@@ -120,10 +120,19 @@
   .verses button.now { background: #bfe5b3; border-color: #3f7d4e; }
   @media (max-width: 600px) { .rows { grid-template-columns: repeat(5, 1fr); } }
   .board {
-    --lines: linear-gradient(#7a5c26, #7a5c26) center / 100% 1px no-repeat, linear-gradient(#7a5c26, #7a5c26) center / 1px 100% no-repeat;
     display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(462px, calc(100vw - 24px));
     margin: 12px auto; padding: 4px; background: #e3c58f; border: 2px solid #a9843f; border-radius: 8px;
   }
+  .board button {
+    --lines: linear-gradient(#7a5c26, #7a5c26) var(--hx, center) center / var(--hw, 100%) 1px no-repeat,
+      linear-gradient(#7a5c26, #7a5c26) center var(--vy, center) / 1px var(--vh, 100%) no-repeat;
+  }
+  /* 围棋棋盘：边上的线只画到交叉点为止 */
+  .board .el { --hx: right; --hw: 50%; }
+  .board .er { --hx: left; --hw: 50%; }
+  .board .et { --vy: bottom; --vh: 50%; }
+  .board .eb { --vy: top; --vh: 50%; }
+  .board button.mark::before { content: ''; position: absolute; inset: 36%; border-radius: 50%; background: #e0483e; z-index: 1; }
   .board button, .board button:hover:not(:disabled) { background: var(--lines); }
   .board button { aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; position: relative; }
   .board button.b::after, .board button.w::after { content: ''; position: absolute; inset: 8%; border-radius: 50%; }
@@ -383,14 +392,15 @@ function home() {
       <button data-go="math"><span class="big">🧮</span>算一算<small>数数小动物，做加减法</small></button>
       <button data-go="hanzi"><span class="big">🐢</span>甲骨文<small>猜猜古人画的是哪个字</small></button>
       <button data-go="times"><span class="big">✖️</span>乘法口诀<small>听一听，跟着读</small></button>
-      <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹</small></button>
+      <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋</small></button>
       <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}</small></button>
     </div>
     <details><summary>给家长的说明</summary>
       <p>每轮约 2–3 分钟，建议每天 ${DAILY_ROUNDS} 轮。点错不扣分、不计时，每完成一轮就解锁一张卡片，奖励的是"做完"，不是"做对"。</p>
       <p>同一个游戏最多连续玩 ${MAX_STREAK} 轮，之后要先完成一轮别的游戏才能再玩；第二天自动恢复。</p>
       <p>乘法口诀只有朗读和跟读，没有测验：选一个数字，"朗读"会把这一行连着读完，"跟读"每读一句会停 3 秒让孩子跟着读。它不计入每天的轮数，也不解锁卡片。</p>
-      <p>小游戏里有五子棋、小蜜蜂和是男人就撑过30秒。五子棋：棋盘是 11 × 11，孩子执黑先下，可以选和电脑下（简单 / 普通）或两个人下。小蜜蜂：左右移动飞船打蜜蜂，飞船自动发射，有 3 条命，一关比一关快。是男人就撑过30秒：拖动飞机躲子弹，碰到一颗就结束，时间越长子弹越多。小游戏不计入每天的轮数，不解锁卡片，也没有次数限制。</p>
+      <p>小游戏里有五子棋、小蜜蜂、是男人就撑过30秒和儿童围棋。儿童围棋分两部分："学围棋"是 ${GO_LESSONS.length} 道由易到难的题（吃子、逃跑、连接、双打吃、征子、做眼、点眼），孩子下黑棋，下错了会自动重来；"下一盘"是 9 × 9 棋盘，可以选"吃子比赛"（先吃到 5 颗子赢，适合刚入门）或"围棋（数子）"，对手可以选电脑（简单 / 普通）或两个人下。数子时棋盘上的棋子都算活子，所以停一手之前要先把对方的死子吃掉；电脑水平只有入门程度。</p>
+      <p>五子棋：棋盘是 11 × 11，孩子执黑先下，可以选和电脑下（简单 / 普通）或两个人下。小蜜蜂：左右移动飞船打蜜蜂，飞船自动发射，有 3 条命，一关比一关快。是男人就撑过30秒：拖动飞机躲子弹，碰到一颗就结束，时间越长子弹越多。小游戏不计入每天的轮数，不解锁卡片，也没有次数限制。</p>
       <p>找一找练选择性注意，拍一拍练冲动控制，记一记练工作记忆。解锁的卡片可以抄到纸质分类卡上，周日小讲座时用。</p>
       <p>认水果每轮 ${FRUIT_QUIZ} 题，优先出还没认识的水果；第一次就选对才算"认识"。打开声音后，选对时会读出英语单词。</p>
       <p>算一算每轮 ${MATH_QUIZ} 题，是 10 以内的加减法。每道题都配有可以数的小动物，算不出来就让他数一数。</p>
@@ -593,10 +603,342 @@ function playGames() {
   app.innerHTML = `<p class="hint">🎮 小游戏：想玩哪一个？</p>
     <div class="menu"><button id="gomoku"><span class="big">⚫</span>五子棋<small>先连成五个就赢了</small></button>
       <button id="bees"><span class="big">🐝</span>小蜜蜂<small>开飞船，打蜜蜂</small></button>
-      <button id="dodge"><span class="big">✈️</span>是男人就撑过30秒<small>开飞机，躲子弹</small></button></div>`;
+      <button id="dodge"><span class="big">✈️</span>是男人就撑过30秒<small>开飞机，躲子弹</small></button>
+      <button id="go"><span class="big">⚪</span>儿童围棋<small>学吃子，下一盘</small></button></div>`;
   document.getElementById('gomoku').onclick = playGomoku;
   document.getElementById('bees').onclick = playBees;
   document.getElementById('dodge').onclick = playDodge;
+  document.getElementById('go').onclick = playGo;
+}
+
+// ---------- 儿童围棋 ----------
+// 棋盘用一维数组表示：0 空，1 黑，2 白
+function goRules(n) {
+  const nb = i => {
+    const x = i % n, y = (i - x) / n, r = [];
+    if (x > 0) r.push(i - 1);
+    if (x < n - 1) r.push(i + 1);
+    if (y > 0) r.push(i - n);
+    if (y < n - 1) r.push(i + n);
+    return r;
+  };
+  const group = (b, i) => {
+    const p = b[i], stones = [i], seen = new Set([i]), libs = new Set();
+    for (let k = 0; k < stones.length; k++) {
+      for (const j of nb(stones[k])) {
+        if (b[j] === 0) libs.add(j);
+        else if (b[j] === p && !seen.has(j)) { seen.add(j); stones.push(j); }
+      }
+    }
+    return { stones, libs: [...libs] };
+  };
+  // ko：对手上一步之前的棋盘，不能下回那个样子
+  const play = (b, i, p, ko) => {
+    if (b[i]) return { error: 'taken' };
+    const next = b.slice();
+    next[i] = p;
+    let captured = [];
+    for (const j of nb(i)) {
+      if (next[j] !== 3 - p) continue;
+      const g = group(next, j);
+      if (!g.libs.length) { g.stones.forEach(s => { next[s] = 0; }); captured = captured.concat(g.stones); }
+    }
+    if (!group(next, i).libs.length) return { error: 'suicide' };
+    if (ko && next.join('') === ko) return { error: 'ko' };
+    return { board: next, captured };
+  };
+  return { nb, group, play };
+}
+const goEdge = (n, i) => {
+  const x = i % n, y = (i - x) / n;
+  return (x === 0 ? ' el' : '') + (x === n - 1 ? ' er' : '') + (y === 0 ? ' et' : '') + (y === n - 1 ? ' eb' : '');
+};
+const GO_ERRORS = { suicide: '这里一口气也没有，不能下。', ko: '这是"打劫"，要先在别的地方下一手。', taken: '这里已经有棋子了。' };
+
+// 题目：X 黑，O 白，B 要注意的黑子，W 要注意的白子，* 正确答案（空点），. 空
+const GO_LESSONS = [
+  { t: '吃掉一颗白子', say: '棋子旁边连着的空交叉点叫"气"。这颗白子只剩一口气了，把它堵上就能吃掉它。',
+    rows: ['.......', '.......', '...X...', '..XO...', '...X...', '.......', '.......'], goal: ['capture', 1], ok: '吃掉了！没有气的棋子要从棋盘上拿走。' },
+  { t: '在边上吃子', say: '边上的棋子只有三口气。把这颗白子的最后一口气堵上。',
+    rows: ['.......', '.......', '.......', '.......', '.......', '..X....', '..OX...'], goal: ['capture', 1], ok: '对了！边上的棋子气少，更容易被吃。' },
+  { t: '在角上吃子', say: '角上的棋子只有两口气。吃掉角上的白子。',
+    rows: ['OX.....', '.......', '.......', '.......', '.......', '.......', '.......'], goal: ['capture', 1], ok: '对了！角上的棋子气最少。' },
+  { t: '哪一颗能吃', say: '数一数气：有一颗白子只剩一口气了，找到它并吃掉。',
+    rows: ['.......', '.X.....', 'XO.....', '.......', '....X..', '...XO..', '....X..'], goal: ['capture', 1], ok: '数对了！下棋之前先数气。' },
+  { t: '吃掉两颗子', say: '连在一起的棋子共用它们的气。这两颗白子只剩一口气了。',
+    rows: ['.......', '..XX...', '.XOO...', '..XX...', '.......', '.......', '.......'], goal: ['capture', 2], ok: '一次吃掉两颗！' },
+  { t: '吃掉三颗子', say: '这三颗白子连在一起，找到它们的最后一口气。',
+    rows: ['.......', '..XX...', '.XOOX..', '.XOX...', '.......', '.......', '.......'], goal: ['capture', 3], ok: '一次吃掉三颗，太棒了！' },
+  { t: '快逃跑', say: '有红点的黑子只剩一口气了，这叫"被打吃"。往外长一步，让它的气变多。',
+    rows: ['.......', '.......', '...O...', '..OB...', '...O...', '.......', '.......'], goal: ['save', 3], ok: '逃出来了！现在它有三口气。' },
+  { t: '吃子来救自己', say: '有红点的黑子被打吃了。旁边有一颗白子也只剩一口气，吃掉它来救自己。',
+    rows: ['.......', '...X...', '..XO...', '..OB...', '...O...', '.......', '.......'], goal: ['capture', 1], ok: '吃掉打吃你的棋子，自己就安全了。' },
+  { t: '连起来', say: '白棋想从中间把两颗有红点的黑子切开。下一步把它们连起来。',
+    rows: ['.......', '.......', '...O...', '..B.B..', '...O...', '.......', '.......'], goal: ['connect'], ok: '连起来了！连在一起的棋子更有力量。' },
+  { t: '斜着的也要连', say: '两颗有红点的黑子是斜着的，白棋可以把它们切断。下一步把它们连牢。',
+    rows: ['.......', '.......', '..BO...', '.O.B...', '.......', '.......', '.......'], goal: ['connect'], ok: '连牢了！斜着的两颗子，中间有两个断点。' },
+  { t: '双打吃', say: '下一步棋，同时打吃两颗白子，白棋只能救一颗。',
+    rows: ['.......', '.......', '..X.X..', '.XO.OX.', '.......', '.......', '.......'], goal: ['double'], ok: '这就是"双打吃"！白棋救了一颗，你就吃另一颗。' },
+  { t: '征子', say: '一直打吃有红点的白子，不让它的气变多，把它赶到边上吃掉。每一步都要想好从哪边打吃。',
+    rows: ['.........', '.........', '.........', '....XW...', '.....XX..', '.........', '.........', '.........', '.........'], goal: ['ladder'], ok: '吃掉了！这样一路追着打吃叫"征子"，也叫"扭羊头"。' },
+  { t: '做两只眼', say: '被围住的棋要有两只"眼"才能活。黑棋下在哪里，可以做出两只眼？',
+    rows: ['.......', '.......', '.......', '.......', '.OOOOO.', 'OXXXXXO', 'OX.*.XO'], goal: ['point'], ok: '活了！左右各有一只眼，白棋两个地方都不能下。', hint: '这样只能做出一只眼。试试下在正中间。' },
+  { t: '点眼', say: '白棋想做两只眼。黑棋抢先下在最要紧的地方，白棋就活不了。',
+    rows: ['.......', '.......', '.......', '.......', '.XXXXX.', 'XOOOOOX', 'XO.*.OX'], goal: ['point'], ok: '点中了！白棋做不出两只眼了。', hint: '这样白棋下在正中间就活了。再试一次。' },
+];
+function goParse(L) {
+  const n = L.rows.length, P = { n, board: [], B: [], W: [], star: [] };
+  [...L.rows.join('')].forEach((ch, i) => {
+    P.board.push('XB'.includes(ch) ? 1 : 'OW'.includes(ch) ? 2 : 0);
+    if (ch === 'B') P.B.push(i);
+    if (ch === 'W') P.W.push(i);
+    if (ch === '*') P.star.push(i);
+  });
+  return P;
+}
+// 黑棋在题目里下在 i：返回 { error } 或 { board, reply, result: 'ok' | 'more' | 'fail', why }
+function goTry(P, goal, b, i) {
+  const R = goRules(P.n), m = R.play(b, i, 1);
+  if (m.error) return m;
+  let board = m.board, reply = -1, ok = false, more = false, why = '';
+  const libs = j => R.group(board, j).libs.length;
+  if (goal[0] === 'capture') {
+    ok = m.captured.length >= goal[1];
+    why = '这一步没有吃掉白棋。数一数，白棋的最后一口气在哪里？';
+  } else if (goal[0] === 'save') {
+    ok = libs(P.B[0]) >= goal[1];
+    why = '黑棋的气还是太少，会被吃掉。';
+  } else if (goal[0] === 'connect') {
+    const g = R.group(board, P.B[0]);
+    ok = P.B.every(j => g.stones.includes(j)) && g.libs.length >= 2;
+    why = '两颗黑子还没有连起来。';
+  } else if (goal[0] === 'double') {
+    const seen = new Set();
+    let n = 0;
+    board.forEach((v, j) => {
+      if (v !== 2 || seen.has(j)) return;
+      const g = R.group(board, j);
+      g.stones.forEach(s => seen.add(s));
+      if (g.libs.length === 1) n++;
+    });
+    ok = n >= 2 && libs(i) >= 2;
+    why = '要一步棋同时打吃两边的白棋。';
+  } else if (goal[0] === 'point') {
+    ok = P.star.includes(i);
+  } else if (goal[0] === 'ladder') {
+    const w = P.W[0];
+    if (board[w] !== 2) ok = true;
+    else {
+      const l = R.group(board, w).libs;
+      if (l.length >= 2) why = '白棋还有两口气。每一步都要打吃它。';
+      else {
+        more = true;
+        const r = R.play(board, l[0], 2);
+        if (!r.error) {
+          board = r.board; reply = l[0];
+          if (board[w] === 2 && libs(w) >= 3) { more = false; why = '白棋的气变多了，逃掉了。换一边打吃试试。'; }
+        }
+      }
+    }
+  }
+  return { board, reply, result: ok ? 'ok' : more ? 'more' : 'fail', why };
+}
+
+function playGo() {
+  reset();
+  const done = (state.goDone || []).length;
+  app.innerHTML = `<p class="hint">⚪ 儿童围棋</p>
+    <div class="menu"><button id="learn"><span class="big">📘</span>学围棋<small>已学会 ${done} / ${GO_LESSONS.length} 课</small></button>
+      <button id="match"><span class="big">⚔️</span>下一盘<small>和电脑或家人下棋</small></button></div>`;
+  document.getElementById('learn').onclick = goLessons;
+  document.getElementById('match').onclick = goMatch;
+}
+
+function goLessons() {
+  reset();
+  const done = state.goDone || [];
+  app.innerHTML = `<p class="hint">📘 学围棋：从第 1 课开始，一课比一课难</p>
+    <div class="verses">${GO_LESSONS.map((L, k) => `<button data-k="${k}">${done.includes(k) ? '✅' : k + 1}<small>${L.t}</small></button>`).join('')}</div>
+    <p><button id="back">返回围棋</button></p>`;
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => goLesson(+b.dataset.k));
+  document.getElementById('back').onclick = playGo;
+}
+
+function goLesson(k) {
+  reset();
+  const L = GO_LESSONS[k], P = goParse(L), marks = P.B.concat(P.W);
+  let board = P.board.slice(), last = -1, solved = false, busy = false;
+  app.innerHTML = `<p class="progress">围棋 第 ${k + 1} / ${GO_LESSONS.length} 课</p>
+    <p class="hint">${L.t}</p><p class="msg">${L.say}</p>
+    <div class="board" style="--n: ${P.n}">${board.map(() => '<button></button>').join('')}</div>
+    <p class="msg" id="msg">你下黑棋。点一个交叉点。</p>
+    <div class="controls"><button id="retry">重来</button><button id="list">课程表</button><button class="primary" id="next" hidden>${k + 1 < GO_LESSONS.length ? '下一课' : '学完了！'}</button></div>
+    <p class="progress" id="speechNote"></p>`;
+  const msg = document.getElementById('msg'), cells = app.querySelectorAll('.board button');
+  const paint = () => cells.forEach((c, i) => {
+    c.className = goEdge(P.n, i) + (board[i] === 1 ? ' b' : board[i] === 2 ? ' w' : '') + (board[i] && marks.includes(i) ? ' mark' : '') + (i === last ? ' last' : '');
+  });
+  const restart = () => { board = P.board.slice(); last = -1; busy = false; solved = false; paint(); };
+  cells.forEach((c, i) => c.onclick = () => {
+    if (solved || busy || board[i]) return;
+    const r = goTry(P, L.goal, board, i);
+    if (r.error) { msg.textContent = GO_ERRORS[r.error]; return; }
+    board = r.board; last = r.reply >= 0 ? r.reply : i; paint();
+    if (r.result === 'ok') {
+      solved = true; beep(880);
+      msg.textContent = `🎉 ${L.ok}`;
+      if (!(state.goDone || []).includes(k)) { state.goDone = (state.goDone || []).concat(k); save(); }
+      document.getElementById('next').hidden = false;
+    } else if (r.result === 'more') {
+      beep(660); msg.textContent = '白棋逃了一步。继续打吃！';
+    } else {
+      busy = true; beep(200);
+      msg.textContent = r.why || L.hint || '不对，再想一想。';
+      later(() => { restart(); }, 2200);
+    }
+  });
+  document.getElementById('retry').onclick = () => { restart(); msg.textContent = '你下黑棋。点一个交叉点。'; };
+  document.getElementById('list').onclick = goLessons;
+  document.getElementById('next').onclick = () => k + 1 < GO_LESSONS.length ? goLesson(k + 1) : goLessons();
+  paint();
+  speak(L.say.replace(/"/g, ''), 'zh-CN');
+}
+
+function goMatch() {
+  reset();
+  const N = 9, R = goRules(N), TARGET = 5, NAME = ['', '黑棋', '白棋'];
+  const RULES = { capture: `吃子比赛（先吃 ${TARGET} 子）`, area: '围棋（数子）' };
+  const MODES = { easy: '电脑（简单）', normal: '电脑（普通）', two: '两个人下' };
+  let rule = RULES[state.goRule] ? state.goRule : 'capture', mode = MODES[state.goMode] ? state.goMode : 'easy';
+  let board, turn, over, busy, last, caps, passes, koKey, note, result;
+
+  // 每块空地被谁围住：1 黑，2 白，0 两边都挨着
+  function regions(b) {
+    const owner = Array(N * N).fill(-1), size = Array(N * N).fill(0);
+    for (let i = 0; i < N * N; i++) {
+      if (b[i] || owner[i] >= 0) continue;
+      const pts = [i], seen = new Set([i]);
+      let mask = 0;
+      for (let k = 0; k < pts.length; k++) {
+        for (const j of R.nb(pts[k])) {
+          if (b[j]) mask |= b[j];
+          else if (!seen.has(j)) { seen.add(j); pts.push(j); }
+        }
+      }
+      pts.forEach(p => { owner[p] = mask === 3 ? 0 : mask; size[p] = pts.length; });
+    }
+    return { owner, size };
+  }
+  function areaScore(b) {
+    const { owner } = regions(b), s = [0, 0, 0];
+    b.forEach((v, i) => { if (v) s[v]++; else if (owner[i] > 0) s[owner[i]]++; });
+    return s;
+  }
+  // 电脑（白棋）选一步，返回 -1 表示停一手
+  function aiMove(humanPassed) {
+    const { owner, size } = regions(board), cands = [];
+    for (let i = 0; i < N * N; i++) {
+      if (board[i]) continue;
+      const ns = R.nb(i);
+      if (ns.every(j => board[j] === 2)) continue; // 不填自己的眼
+      const r = R.play(board, i, 2, koKey);
+      if (r.error) continue;
+      const cap = r.captured.length;
+      if (!cap && (owner[i] === 2 || (owner[i] === 1 && size[i] <= 6))) continue; // 不往已经定下来的空里下
+      const g = R.group(r.board, i);
+      let s = Math.random() * 3;
+      if (cap) s += 30 + 10 * cap;
+      if (g.libs.length >= 2 && ns.some(j => board[j] === 2 && R.group(board, j).libs.length === 1)) s += 25 + 5 * g.stones.length;
+      if (g.libs.length === 1) s -= cap ? 5 : 40 + 5 * g.stones.length;
+      else {
+        const seen = new Set();
+        for (const j of ns) {
+          if (r.board[j] !== 1 || seen.has(j)) continue;
+          const e = R.group(r.board, j);
+          e.stones.forEach(x => seen.add(x));
+          s += e.libs.length === 1 ? 12 + 3 * e.stones.length : e.libs.length === 2 ? 3 : 1;
+        }
+        s += Math.min(g.libs.length, 4);
+      }
+      const x = i % N, y = (i - x) / N, d = Math.min(x, y, N - 1 - x, N - 1 - y);
+      s += d === 0 ? -4 : d === 1 ? 0 : 3;
+      cands.push({ i, s, cap });
+    }
+    if (!cands.length) return -1;
+    if (humanPassed && rule === 'area') { const sc = areaScore(board); if (sc[2] > sc[1]) return -1; }
+    cands.sort((a, b) => b.s - a.s);
+    if (cands[0].s < -20) return -1;
+    if (mode === 'easy') {
+      const capture = cands.find(c => c.cap);
+      if (capture && Math.random() < 0.6) return capture.i;
+      return sample(cands.filter(c => c.s >= -20), 1)[0].i;
+    }
+    return cands[0].i;
+  }
+
+  const who = p => mode === 'two' ? NAME[p] : p === 1 ? '你' : '电脑';
+  function paint() {
+    app.querySelectorAll('.board button').forEach((c, i) => {
+      c.className = goEdge(N, i) + (board[i] === 1 ? ' b' : board[i] === 2 ? ' w' : '') + (i === last ? ' last' : '');
+    });
+    document.getElementById('caps').textContent = `黑棋吃了 ${caps[1]} 颗　白棋吃了 ${caps[2]} 颗`;
+    const prompt = mode === 'two' ? `轮到${NAME[turn]}了` : turn === 1 ? '轮到你了（黑棋）' : '电脑在想…';
+    document.getElementById('msg').textContent = over ? result : (note ? note + ' ' : '') + prompt;
+  }
+  function finishByPass() {
+    over = true;
+    if (rule === 'capture') {
+      result = caps[1] === caps[2] ? '两边都停了一手，吃的子一样多，平局！'
+        : `两边都停了一手。${who(caps[1] > caps[2] ? 1 : 2)}吃的子多，赢了！`;
+    } else {
+      const s = areaScore(board);
+      result = `数子：黑棋 ${s[1]}，白棋 ${s[2]}。` + (s[1] === s[2] ? '平局！' : `${who(s[1] > s[2] ? 1 : 2)}赢了！`);
+    }
+  }
+  function afterMove() {
+    if (rule === 'capture' && caps[turn] >= TARGET) { over = true; result = `🎉 ${who(turn)}先吃到 ${TARGET} 颗子，赢了！`; }
+    else if (passes >= 2) finishByPass();
+    if (over) { beep(880); return paint(); }
+    turn = 3 - turn; paint();
+    if (mode !== 'two' && turn === 2) {
+      busy = true;
+      later(() => { busy = false; const m = aiMove(passes === 1); if (m < 0) pass(); else place(m); }, 600);
+    }
+  }
+  function place(i) {
+    const r = R.play(board, i, turn, koKey);
+    if (r.error) { note = GO_ERRORS[r.error]; return paint(); }
+    koKey = board.join(''); board = r.board; last = i; passes = 0;
+    caps[turn] += r.captured.length;
+    note = r.captured.length ? `${who(turn)}吃掉了 ${r.captured.length} 颗子！` : '';
+    beep(turn === 1 ? 520 : 660);
+    afterMove();
+  }
+  function pass() {
+    passes++; koKey = null; last = -1;
+    note = `${who(turn)}停了一手。`;
+    afterMove();
+  }
+  function start() {
+    reset();
+    board = Array(N * N).fill(0); turn = 1; over = false; busy = false; last = -1; caps = [0, 0, 0]; passes = 0; koKey = null; note = ''; result = '';
+    const opts = (set, cur, attr) => Object.keys(set).map(k => `<button data-${attr}="${k}"${k === cur ? ' class="on"' : ''}>${set[k]}</button>`).join('');
+    app.innerHTML = `<p class="hint">⚔️ 下一盘：把对方的气都堵上，就能吃掉它</p>
+      <p class="msg" id="msg"></p><p class="progress" id="caps"></p>
+      <div class="board" style="--n: ${N}">${board.map(() => '<button></button>').join('')}</div>
+      <div class="controls"><button id="pass">停一手</button><button class="primary" id="again">重新开始</button><button id="back">返回围棋</button></div>
+      <p class="progress">${rule === 'capture' ? `谁先吃到 ${TARGET} 颗子，谁就赢。` : '没有地方可下了，就点"停一手"。两边都停一手，就开始数子：棋子和围住的空地加起来多的一方赢。'}</p>
+      <div class="controls">${opts(RULES, rule, 'rule')}</div>
+      <div class="controls" style="margin-top: 8px">${opts(MODES, mode, 'mode')}</div>`;
+    app.querySelectorAll('.board button').forEach((c, i) => c.onclick = () => { if (!over && !busy && !board[i]) place(i); });
+    app.querySelectorAll('[data-rule]').forEach(b => b.onclick = () => { rule = b.dataset.rule; state.goRule = rule; save(); start(); });
+    app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; state.goMode = mode; save(); start(); });
+    document.getElementById('pass').onclick = () => { if (!over && !busy) pass(); };
+    document.getElementById('again').onclick = start;
+    document.getElementById('back').onclick = playGo;
+    paint();
+  }
+  start();
 }
 
 function playDodge() {
