@@ -145,6 +145,22 @@
     display: block; width: min(420px, calc(100vw - 24px)); aspect-ratio: 3 / 4; margin: 8px auto;
     border-radius: 12px; background: #12223a; touch-action: none;
   }
+  .sudoku {
+    display: grid; grid-template-columns: repeat(var(--n), 1fr); width: min(calc(var(--n) * 52px), calc(100vw - 24px));
+    margin: 12px auto; border: 3px solid #24402b; background: #fff;
+  }
+  .sudoku button {
+    aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid #b9d3b0; border-radius: 0; background: #fff;
+    color: #1f6fb2; font-size: min(28px, calc((100vw - 24px) / var(--n) * 0.55)); line-height: 1;
+  }
+  .sudoku button.bx { border-left: 3px solid #24402b; }
+  .sudoku button.by { border-top: 3px solid #24402b; }
+  .sudoku button.hl { background: #dcecd6; }
+  .sudoku button.given { color: #24402b; font-weight: bold; }
+  .sudoku button.sel { background: #ffe08a; }
+  .sudoku button.bad { color: #d0342c; background: #fde3e0; }
+  .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 420px; margin: 8px auto; }
+  .pad button { padding: 8px 0; font-size: 24px; }
   .tile .mini { width: 64px; height: 64px; margin: 0 auto; color: #4a3a1c; }
   @media (max-width: 600px) {
     body { font-size: 18px; }
@@ -392,14 +408,15 @@ function home() {
       <button data-go="math"><span class="big">🧮</span>算一算<small>数数小动物，做加减法</small></button>
       <button data-go="hanzi"><span class="big">🐢</span>甲骨文<small>猜猜古人画的是哪个字</small></button>
       <button data-go="times"><span class="big">✖️</span>乘法口诀<small>听一听，跟着读</small></button>
-      <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋</small></button>
+      <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋、数独</small></button>
       <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}</small></button>
     </div>
     <details><summary>给家长的说明</summary>
       <p>每轮约 2–3 分钟，建议每天 ${DAILY_ROUNDS} 轮。点错不扣分、不计时，每完成一轮就解锁一张卡片，奖励的是"做完"，不是"做对"。</p>
       <p>同一个游戏最多连续玩 ${MAX_STREAK} 轮，之后要先完成一轮别的游戏才能再玩；第二天自动恢复。</p>
       <p>乘法口诀只有朗读和跟读，没有测验：选一个数字，"朗读"会把这一行连着读完，"跟读"每读一句会停 3 秒让孩子跟着读。它不计入每天的轮数，也不解锁卡片。</p>
-      <p>小游戏里有五子棋、小蜜蜂、是男人就撑过30秒和儿童围棋。儿童围棋分两部分："学围棋"是 ${GO_LESSONS.length} 道由易到难的题（吃子、逃跑、连接、双打吃、征子、做眼、点眼），孩子下黑棋，下错了会自动重来；"下一盘"是 9 × 9 棋盘，可以选"吃子比赛"（先吃到 5 颗子赢，适合刚入门）或"围棋（数子）"，对手可以选电脑（简单 / 普通）或两个人下。数子时棋盘上的棋子都算活子，所以停一手之前要先把对方的死子吃掉；电脑水平只有入门程度。</p>
+      <p>数独："学数独"有 ${SUDOKU_LESSONS.length} 课，依次教行、列、宫三条规则和两种找数字的办法；"做数独"分三档：简单（4×4）、中等（6×6）、难（9×9）。题目每次随机生成，都只有一个答案。填的数字和同一行、列、宫里的数字重复时会变红；"提示"会指出该看哪一格、为什么，尽量不直接给答案。</p>
+      <p>小游戏里有五子棋、小蜜蜂、是男人就撑过30秒、儿童围棋和数独。儿童围棋分两部分："学围棋"是 ${GO_LESSONS.length} 道由易到难的题（吃子、逃跑、连接、双打吃、征子、做眼、点眼），孩子下黑棋，下错了会自动重来；"下一盘"是 9 × 9 棋盘，可以选"吃子比赛"（先吃到 5 颗子赢，适合刚入门）或"围棋（数子）"，对手可以选电脑（简单 / 普通）或两个人下。数子时棋盘上的棋子都算活子，所以停一手之前要先把对方的死子吃掉；电脑水平只有入门程度。</p>
       <p>五子棋：棋盘是 11 × 11，孩子执黑先下，可以选和电脑下（简单 / 普通）或两个人下。小蜜蜂：左右移动飞船打蜜蜂，飞船自动发射，有 3 条命，一关比一关快。是男人就撑过30秒：拖动飞机躲子弹，碰到一颗就结束，时间越长子弹越多。小游戏不计入每天的轮数，不解锁卡片，也没有次数限制。</p>
       <p>找一找练选择性注意，拍一拍练冲动控制，记一记练工作记忆。解锁的卡片可以抄到纸质分类卡上，周日小讲座时用。</p>
       <p>认水果每轮 ${FRUIT_QUIZ} 题，优先出还没认识的水果；第一次就选对才算"认识"。打开声音后，选对时会读出英语单词。</p>
@@ -604,11 +621,223 @@ function playGames() {
     <div class="menu"><button id="gomoku"><span class="big">⚫</span>五子棋<small>先连成五个就赢了</small></button>
       <button id="bees"><span class="big">🐝</span>小蜜蜂<small>开飞船，打蜜蜂</small></button>
       <button id="dodge"><span class="big">✈️</span>是男人就撑过30秒<small>开飞机，躲子弹</small></button>
-      <button id="go"><span class="big">⚪</span>儿童围棋<small>学吃子，下一盘</small></button></div>`;
+      <button id="go"><span class="big">⚪</span>儿童围棋<small>学吃子，下一盘</small></button>
+      <button id="sudoku"><span class="big">🔢</span>数独<small>每行每列不重复</small></button></div>`;
+  document.getElementById('sudoku').onclick = playSudoku;
   document.getElementById('gomoku').onclick = playGomoku;
   document.getElementById('bees').onclick = playBees;
   document.getElementById('dodge').onclick = playDodge;
   document.getElementById('go').onclick = playGo;
+}
+
+// ---------- 数独 ----------
+// 棋盘是一维数组，0 表示空格；宫的大小是 BR 行 × BC 列
+function sudokuRules(N, BR, BC) {
+  const all = [...Array(N * N).keys()];
+  const row = i => Math.floor(i / N), col = i => i % N, box = i => Math.floor(row(i) / BR) * BR + Math.floor(col(i) / BC);
+  const units = [];
+  for (let k = 0; k < N; k++) {
+    units.push({ name: '行', cells: all.filter(i => row(i) === k) });
+    units.push({ name: '列', cells: all.filter(i => col(i) === k) });
+    units.push({ name: '宫', cells: all.filter(i => box(i) === k) });
+  }
+  const peers = all.map(i => all.filter(j => j !== i && (row(j) === row(i) || col(j) === col(i) || box(j) === box(i))));
+  const cands = (b, i) => {
+    const used = new Set(peers[i].map(j => b[j])), r = [];
+    for (let v = 1; v <= N; v++) if (!used.has(v)) r.push(v);
+    return r;
+  };
+  // 数出最多 limit 个解；数到 limit 时 b 里留着最后找到的那个解
+  function count(b, limit, random) {
+    let best = -1, opts = null;
+    for (let i = 0; i < N * N; i++) {
+      if (b[i]) continue;
+      const c = cands(b, i);
+      if (!c.length) return 0;
+      if (!opts || c.length < opts.length) { best = i; opts = c; if (c.length === 1) break; }
+    }
+    if (best < 0) return 1;
+    let n = 0;
+    for (const v of random ? shuffle(opts) : opts) {
+      b[best] = v;
+      n += count(b, limit - n, random);
+      if (n >= limit) return n;
+    }
+    b[best] = 0;
+    return n;
+  }
+  function generate(blanks) {
+    const sol = Array(N * N).fill(0);
+    count(sol, 1, true);
+    const puz = sol.slice();
+    let left = blanks;
+    for (const i of shuffle(all)) {
+      if (!left) break;
+      const v = puz[i];
+      puz[i] = 0;
+      if (count(puz.slice(), 2) === 1) left--; else puz[i] = v;
+    }
+    return { puz, sol };
+  }
+  return { row, col, units, peers, cands, count, generate };
+}
+const SUDOKU_LEVELS = {
+  easy: { name: '简单（4×4）', icon: '🟢', N: 4, BR: 2, BC: 2, blanks: 8 },
+  medium: { name: '中等（6×6）', icon: '🟡', N: 6, BR: 2, BC: 3, blanks: 18 },
+  hard: { name: '难（9×9）', icon: '🔴', N: 9, BR: 3, BC: 3, blanks: 40 },
+};
+const SDK4 = '1234341221434321', SDK6 = '123456456123231564564231312645645312';
+// show：只显示这些格子；blanks：只挖掉这些格子；targets：要填对的格子；open：允许填的格子
+const SUDOKU_LESSONS = [
+  { t: '每一行', sol: SDK4, show: [0, 1, 3], targets: [2], hl: [0, 1, 2, 3],
+    say: '数独的第一条规则：每一行里，1 到 4 每个数字只能出现一次。绿色这一行还缺哪个数字？点下面的数字，填进黄色的格子。', ok: '对了！这一行已经有 1、2、4，所以缺的是 3。' },
+  { t: '每一列', sol: SDK4, show: [1, 5, 13], targets: [9], hl: [1, 5, 9, 13],
+    say: '第二条规则：每一列里，每个数字也只能出现一次。绿色这一列还缺哪个数字？', ok: '对了！这一列已经有 2、4、3，所以缺的是 1。' },
+  { t: '每一宫', sol: SDK4, show: [10, 11, 15], targets: [14], hl: [10, 11, 14, 15],
+    say: '第三条规则：粗线围起来的小方块叫"宫"。每一宫里，每个数字也只能出现一次。绿色这一宫还缺哪个数字？', ok: '对了！这一宫已经有 4、3、1，所以缺的是 2。' },
+  { t: '三条规则一起用', sol: SDK4, show: [0, 7, 13], targets: [5],
+    say: '看黄色的格子：它这一行有 2，这一列有 3，这一宫有 1。这三个数字都不能填，所以它只能填几？', ok: '对了！1、2、3 都不能填，只剩下 4。这个办法叫"排除法"。' },
+  { t: '数字只能放在哪里', sol: SDK4, show: [0, 15], targets: [6], open: [2, 3, 6, 7], hl: [2, 3, 6, 7], only: 1,
+    say: '换一种想法：绿色这一宫里要放一个 1。最上面一行已经有 1 了，最右边一列也有 1 了。那么 1 只能放在哪一格？先点那一格，再点 1。', ok: '对了！别的格子所在的行或列已经有 1 了，只有这一格可以放。' },
+  { t: '填完一个小数独', sol: SDK4, blanks: [1, 6, 8, 15],
+    say: '用学到的三条规则，把四个空格都填上。先点一个空格，再点数字。', ok: '太棒了！你完成了第一个数独。' },
+  { t: '大一点的数独', sol: SDK6, blanks: [2, 11, 12, 21, 25, 34],
+    say: '这是 6 乘 6 的数独，要填 1 到 6。它的宫是两行三列的长方块。把六个空格都填上。', ok: '你学会了！去"做数独"里挑战吧。' },
+];
+function sudokuLessonSetup(L) {
+  const sol = [...L.sol].map(Number), N = Math.sqrt(sol.length);
+  const puz = sol.map((v, i) => (L.show ? L.show.includes(i) : !L.blanks.includes(i)) ? v : 0);
+  const targets = L.targets || L.blanks;
+  return { N, BR: 2, BC: N / 2, puz, sol, targets, open: L.open || targets, hl: L.hl || [], only: L.only };
+}
+
+// 在 #sdk 和 #pad 里画出棋盘和数字键；返回 { hint }
+function sudokuBoard({ N, BR, BC, puz, sol, open, targets, hl = [], only, onSolved }) {
+  const R = sudokuRules(N, BR, BC), b = puz.slice();
+  open = open || b.map((v, i) => v ? -1 : i).filter(i => i >= 0);
+  targets = targets || open;
+  let sel = open.length === 1 ? open[0] : -1, done = false;
+  const grid = document.getElementById('sdk'), pad = document.getElementById('pad'), msg = document.getElementById('msg');
+  grid.style.setProperty('--n', N);
+  grid.innerHTML = b.map(() => '<button></button>').join('');
+  pad.innerHTML = Array.from({ length: N }, (_, k) => `<button data-v="${k + 1}">${k + 1}</button>`).join('') + '<button data-v="0" aria-label="擦掉">⌫</button>';
+  const cells = [...grid.children];
+  const edge = i => (R.col(i) && R.col(i) % BC === 0 ? ' bx' : '') + (R.row(i) && R.row(i) % BR === 0 ? ' by' : '');
+  function paint() {
+    cells.forEach((c, i) => {
+      const bad = b[i] && !puz[i] && R.peers[i].some(j => b[j] === b[i]);
+      c.className = edge(i) + (puz[i] ? ' given' : '') + (hl.includes(i) ? ' hl' : '') + (i === sel ? ' sel' : '') + (bad ? ' bad' : '');
+      c.textContent = b[i] || '';
+    });
+  }
+  function put(v) {
+    if (done) return;
+    if (sel < 0) { msg.textContent = '先点一个空格子。'; return; }
+    if (v && only && v !== only) { msg.textContent = `这一课只填数字 ${only}。`; return; }
+    b[sel] = v;
+    msg.textContent = '';
+    const j = v ? R.peers[sel].find(j => b[j] === v) : undefined;
+    if (j !== undefined) {
+      beep(200);
+      msg.textContent = `${R.row(j) === R.row(sel) ? '这一行' : R.col(j) === R.col(sel) ? '这一列' : '这一宫'}已经有 ${v} 了，换一个数字。`;
+    } else if (v) beep(660);
+    if (targets.every(i => b[i] === sol[i]) && open.every(i => !b[i] || b[i] === sol[i])) { done = true; sel = -1; beep(880); onSolved(); }
+    else if (!b.includes(0)) msg.textContent = '还有格子不对，点"提示"看看。';
+    paint();
+  }
+  function hint() {
+    if (done) return;
+    const wrong = open.find(i => b[i] && b[i] !== sol[i]);
+    if (wrong !== undefined) { sel = wrong; msg.textContent = '黄色这一格填错了，擦掉再想一想。'; return paint(); }
+    const empty = open.filter(i => !b[i]);
+    const single = empty.find(i => R.cands(b, i).length === 1);
+    if (single !== undefined) {
+      sel = single;
+      const used = [...new Set(R.peers[single].map(j => b[j]).filter(Boolean))].sort();
+      msg.textContent = `看黄色这一格：它的行、列和宫里已经有 ${used.join('、')}，只剩一个数字能填。`;
+      return paint();
+    }
+    for (const u of R.units) {
+      for (let v = 1; v <= N; v++) {
+        if (u.cells.some(i => b[i] === v)) continue;
+        const spots = u.cells.filter(i => !b[i] && R.cands(b, i).includes(v));
+        if (spots.length !== 1) continue;
+        sel = spots[0];
+        msg.textContent = `数字 ${v} 在黄色格子所在的这一${u.name}里，只有黄色这一格能放。`;
+        return paint();
+      }
+    }
+    sel = empty[0];
+    msg.textContent = `这一格比较难，答案是 ${sol[sel]}。`;
+    paint();
+  }
+  cells.forEach((c, i) => c.onclick = () => { if (!done && open.includes(i)) { sel = i; paint(); } });
+  pad.querySelectorAll('button').forEach(p => p.onclick = () => put(+p.dataset.v));
+  keyHandler = e => {
+    if (e.key >= '1' && e.key <= String(N)) put(+e.key);
+    else if (e.key === 'Backspace' || e.key === 'Delete' || e.key === '0') put(0);
+  };
+  document.addEventListener('keydown', keyHandler);
+  paint();
+  return { hint };
+}
+
+function playSudoku() {
+  reset();
+  const done = (state.sudokuLessons || []).length, wins = state.sudokuWins || {};
+  app.innerHTML = `<p class="hint">🔢 数独：每一行、每一列、每一宫里，数字都不能重复</p>
+    <div class="menu"><button id="learn"><span class="big">📘</span>学数独<small>已学会 ${done} / ${SUDOKU_LESSONS.length} 课</small></button>
+      ${Object.entries(SUDOKU_LEVELS).map(([k, l]) => `<button data-level="${k}"><span class="big">${l.icon}</span>${l.name}<small>已完成 ${wins[k] || 0} 题</small></button>`).join('')}</div>`;
+  document.getElementById('learn').onclick = sudokuLessons;
+  app.querySelectorAll('[data-level]').forEach(b => b.onclick = () => sudokuPlay(b.dataset.level));
+}
+
+function sudokuLessons() {
+  reset();
+  const done = state.sudokuLessons || [];
+  app.innerHTML = `<p class="hint">📘 学数独：从第 1 课开始，一课比一课难</p>
+    <div class="verses">${SUDOKU_LESSONS.map((L, k) => `<button data-k="${k}">${done.includes(k) ? '✅' : k + 1}<small>${L.t}</small></button>`).join('')}</div>
+    <p><button id="back">返回数独</button></p>`;
+  app.querySelectorAll('[data-k]').forEach(b => b.onclick = () => sudokuLesson(+b.dataset.k));
+  document.getElementById('back').onclick = playSudoku;
+}
+
+function sudokuLesson(k) {
+  reset();
+  const L = SUDOKU_LESSONS[k], last = k + 1 === SUDOKU_LESSONS.length;
+  app.innerHTML = `<p class="progress">数独 第 ${k + 1} / ${SUDOKU_LESSONS.length} 课</p>
+    <p class="hint">${L.t}</p><p class="msg">${L.say}</p>
+    <div class="sudoku" id="sdk"></div><div class="pad" id="pad"></div>
+    <p class="msg" id="msg"></p>
+    <div class="controls"><button id="list">课程表</button><button class="primary" id="next" hidden>${last ? '去做数独' : '下一课'}</button></div>
+    <p class="progress" id="speechNote"></p>`;
+  sudokuBoard({ ...sudokuLessonSetup(L), onSolved: () => {
+    document.getElementById('msg').textContent = `🎉 ${L.ok}`;
+    if (!(state.sudokuLessons || []).includes(k)) { state.sudokuLessons = (state.sudokuLessons || []).concat(k); save(); }
+    document.getElementById('next').hidden = false;
+  } });
+  document.getElementById('list').onclick = sudokuLessons;
+  document.getElementById('next').onclick = () => last ? playSudoku() : sudokuLesson(k + 1);
+  speak(L.say.replace(/"/g, ''), 'zh-CN');
+}
+
+function sudokuPlay(level) {
+  reset();
+  const l = SUDOKU_LEVELS[level], { puz, sol } = sudokuRules(l.N, l.BR, l.BC).generate(l.blanks);
+  app.innerHTML = `<p class="hint">🔢 数独 · ${l.name}</p>
+    <p class="progress">填 1 到 ${l.N}。先点一个空格，再点下面的数字。</p>
+    <div class="sudoku" id="sdk"></div><div class="pad" id="pad"></div>
+    <p class="msg" id="msg"></p>
+    <div class="controls"><button id="hint">💡 提示</button><button class="primary" id="again">换一题</button><button id="back">返回数独</button></div>`;
+  const board = sudokuBoard({ N: l.N, BR: l.BR, BC: l.BC, puz, sol, onSolved: () => {
+    state.sudokuWins = { ...state.sudokuWins, [level]: ((state.sudokuWins || {})[level] || 0) + 1 };
+    save();
+    document.getElementById('msg').textContent = '🎉 全部填对了，真棒！';
+    document.getElementById('again').textContent = '再来一题';
+  } });
+  document.getElementById('hint').onclick = board.hint;
+  document.getElementById('again').onclick = () => sudokuPlay(level);
+  document.getElementById('back').onclick = playSudoku;
 }
 
 // ---------- 儿童围棋 ----------
