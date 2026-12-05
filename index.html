@@ -27,7 +27,7 @@
   header button:hover:not(:disabled) { background: #356a42; }
   .menu { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin: 24px 0; }
   .menu button { padding: 24px 12px; font-size: 22px; }
-  .menu button:disabled { opacity: 0.5; cursor: not-allowed; }
+  .menu button:disabled, button.wait { opacity: 0.5; cursor: not-allowed; }
   .menu .big { font-size: 56px; display: block; }
   .menu small { display: block; font-size: 16px; color: #567; }
   .primary { background: #3f7d4e; color: #fff; font-size: 22px; padding: 14px 32px; }
@@ -309,7 +309,7 @@ let timers = [], keyHandler = null, playSession = 0, cleanups = [];
 const later = (fn, ms) => { const t = setTimeout(fn, ms); timers.push(t); return t; };
 function reset() {
   timers.forEach(clearTimeout); timers = [];
-  playSession++; stopSpeech();
+  playSession++; talkToken++; talking = false; quietQueue = []; stopSpeech();
   cleanups.forEach(f => f()); cleanups = [];
   if (keyHandler) { document.removeEventListener('keydown', keyHandler); keyHandler = null; }
 }
@@ -348,18 +348,42 @@ function showSpeechNote(lang) {
 function stopSpeech() {
   try { if (canSpeak && (speechSynthesis.speaking || speechSynthesis.pending)) speechSynthesis.cancel(); } catch (e) {}
 }
+// 正在朗读时 talking 为 true；whenQuiet(fn) 等最新一段朗读结束后再执行 fn
+let talkToken = 0, talking = false, quietQueue = [];
+function speechEnded(token) {
+  if (token !== talkToken) return;
+  talking = false;
+  const q = quietQueue; quietQueue = [];
+  q.forEach(f => f());
+}
+function whenQuiet(fn) { if (talking) quietQueue.push(fn); else fn(); }
+// 朗读结束前，这个按钮点不了
+function waitForSpeech(btn) {
+  if (!talking) return;
+  btn.disabled = true; btn.classList.add('wait');
+  whenQuiet(() => { btn.disabled = false; btn.classList.remove('wait'); });
+}
 // onend：读完（或读不了）之后调用一次；离开当前页面后不再调用
 function speak(text, lang = 'en-US', onend) {
-  const session = playSession;
-  let ended = false;
-  const end = () => { if (ended || session !== playSession) return; ended = true; if (onend) onend(); };
-  if (!state.sound || !canSpeak) { showSpeechNote(lang); if (onend) later(end, 1200); return; }
+  const session = playSession, token = ++talkToken;
+  let ended = false, started = false;
+  const end = () => {
+    if (ended || session !== playSession) return;
+    ended = true;
+    if (onend) onend();
+    speechEnded(token);
+  };
+  if (!state.sound || !canSpeak) { talking = false; showSpeechNote(lang); later(end, onend ? 1200 : 0); return; }
   try {
     const u = new SpeechSynthesisUtterance(text), v = pickVoice(lang);
     if (v) { u.voice = v; u.lang = v.lang; } else u.lang = lang;
     u.rate = 0.85; u.volume = 1;
+    talking = true;
+    u.onstart = () => { started = true; };
     u.onend = end;
-    if (onend) later(end, 8000);
+    // 保险：有的浏览器不触发结束事件，或者根本没开始读
+    later(() => { if (!started) end(); }, 3000);
+    later(end, 4000 + text.length * 450);
     u.onerror = e => {
       end();
       if (e.error === 'interrupted' || e.error === 'canceled') return;
@@ -369,11 +393,11 @@ function speak(text, lang = 'en-US', onend) {
     // 手机浏览器上 cancel() 后立刻 speak() 会被吞掉，所以只在正在朗读时才取消并稍等一下
     if (speechSynthesis.speaking || speechSynthesis.pending) {
       speechSynthesis.cancel();
-      setTimeout(() => speechSynthesis.speak(u), 150);
+      setTimeout(() => { if (session === playSession && token === talkToken) speechSynthesis.speak(u); }, 150);
     } else {
       speechSynthesis.speak(u);
     }
-  } catch (e) { speechError = '朗读失败。'; if (onend) later(end, 1200); }
+  } catch (e) { speechError = '朗读失败。'; later(end, onend ? 1200 : 0); }
   showSpeechNote(lang);
 }
 
@@ -381,7 +405,7 @@ const soundBtn = document.getElementById('soundBtn');
 const paintSound = () => { soundBtn.textContent = state.sound ? '🔊 声音：开' : '🔇 声音：关'; };
 soundBtn.onclick = () => {
   state.sound = !state.sound; state.soundChosen = true; save(); paintSound();
-  if (state.sound) speak('声音已打开', 'zh-CN'); else if (canSpeak) speechSynthesis.cancel();
+  if (state.sound) speak('声音已打开', 'zh-CN'); else { stopSpeech(); speechEnded(talkToken); }
 };
 document.getElementById('homeBtn').onclick = () => home();
 paintSound();
@@ -495,6 +519,7 @@ function playHanzi() {
       speak(`${h.zi}，可以组成：${words.join('，')}`, 'zh-CN');
       msg.innerHTML = `甲骨文画的是：${h.hint}。<br>"${h.zi}"可以组成：<b>${words.join('、')}</b><br><button class="primary" id="go">${i + 1 === quiz.length ? '完成' : '下一个字'}</button>`;
       document.getElementById('go').onclick = () => { i++; next(); };
+      waitForSpeech(document.getElementById('go'));
     });
   })();
 }
@@ -528,7 +553,7 @@ function playFruit() {
       msg.textContent = `对了！${f.zh} 是 ${f.en}`;
       beep(660); speak(f.en);
       if (tries === 0) { firstTry++; if (!known(f)) { state.fruits.push(f.id); save(); } }
-      i++; later(next, 1800);
+      i++; later(() => whenQuiet(next), 1800);
     });
   })();
 }
@@ -815,6 +840,7 @@ function sudokuLesson(k) {
     document.getElementById('msg').textContent = `🎉 ${L.ok}`;
     if (!(state.sudokuLessons || []).includes(k)) { state.sudokuLessons = (state.sudokuLessons || []).concat(k); save(); }
     document.getElementById('next').hidden = false;
+    waitForSpeech(document.getElementById('next'));
   } });
   document.getElementById('list').onclick = sudokuLessons;
   document.getElementById('next').onclick = () => last ? playSudoku() : sudokuLesson(k + 1);
@@ -1018,6 +1044,7 @@ function goLesson(k) {
       msg.textContent = `🎉 ${L.ok}`;
       if (!(state.goDone || []).includes(k)) { state.goDone = (state.goDone || []).concat(k); save(); }
       document.getElementById('next').hidden = false;
+      waitForSpeech(document.getElementById('next'));
     } else if (r.result === 'more') {
       beep(660); msg.textContent = '白棋逃了一步。继续打吃！';
     } else {
