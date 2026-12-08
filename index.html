@@ -442,6 +442,7 @@ function home() {
       <p>数独："学数独"有 ${SUDOKU_LESSONS.length} 课，依次教行、列、宫三条规则和两种找数字的办法；"做数独"分三档：简单（4×4）、中等（6×6）、难（9×9）。题目每次随机生成，都只有一个答案。填的数字和同一行、列、宫里的数字重复时会变红；"提示"会指出该看哪一格、为什么，尽量不直接给答案。</p>
       <p>小游戏里有五子棋、小蜜蜂、是男人就撑过30秒、儿童围棋和数独。儿童围棋分两部分："学围棋"是 ${GO_LESSONS.length} 道由易到难的题（吃子、逃跑、连接、双打吃、征子、做眼、点眼），孩子下黑棋，下错了会自动重来；"下一盘"是 9 × 9 棋盘，可以选"吃子比赛"（先吃到 5 颗子赢，适合刚入门）或"围棋（数子）"，对手可以选电脑（简单 / 普通）或两个人下。数子时棋盘上的棋子都算活子，所以停一手之前要先把对方的死子吃掉；电脑水平只有入门程度。</p>
       <p>五子棋：棋盘是 11 × 11，孩子执黑先下，可以选和电脑下（简单 / 普通）或两个人下。小蜜蜂：左右移动飞船打蜜蜂，飞船自动发射，有 3 条命，一关比一关快。是男人就撑过30秒：拖动飞机躲子弹，碰到一颗就结束，时间越长子弹越多。小游戏不计入每天的轮数，不解锁卡片，也没有次数限制。</p>
+      <p>找一找做完 5 片草地后会出现隐藏关卡（共 5 关，从 3×3 到 4×4）：先读出要找的动物，看 3 秒后全部盖住，凭记忆点出目标动物，选错一次挑战就结束。不管闯到第几关，这一轮都算完成并解锁卡片。</p>
       <p>找一找练选择性注意，拍一拍练冲动控制，记一记练工作记忆。解锁的卡片可以抄到纸质分类卡上，周日小讲座时用。</p>
       <p>认水果每轮 ${FRUIT_QUIZ} 题，优先出还没认识的水果；第一次就选对才算"认识"。打开声音后，选对时会读出英语单词。</p>
       <p>算一算每轮 ${MATH_QUIZ} 题，是 10 以内的加减法。每道题都配有可以数的小动物，算不出来就让他数一数。</p>
@@ -1503,9 +1504,65 @@ function finish(summary) {
 function playFind() {
   reset();
   const levels = [[4, 3, 3], [5, 4, 4], [6, 4, 4], [6, 5, 5], [7, 5, 5]]; // 列, 行, 目标数
+  const hidden = [[3, 3, 2], [3, 3, 3], [4, 3, 3], [4, 4, 4], [4, 4, 5]]; // 隐藏关：列, 行, 目标数
+  const MEMO_S = 3;
   let round = 0;
+
+  function endHidden(cleared) {
+    if (cleared > (state.findHidden || 0)) { state.findHidden = cleared; save(); }
+    finish(`你搜索了 ${levels.length} 片草地，` + (cleared === hidden.length ? `还通过了全部 ${hidden.length} 个隐藏关卡，记忆力太棒了！`
+      : cleared ? `还通过了 ${cleared} 个隐藏关卡。` : '还发现了隐藏关卡，下次再来挑战。'));
+  }
+  function hiddenIntro() {
+    reset();
+    app.innerHTML = `<p class="hint">🌟 你发现了隐藏关卡！</p>
+      <p class="msg">这次要靠记忆：先看 ${MEMO_S} 秒，然后动物会被盖起来，你要记住目标动物在哪里。<br>选错一次，挑战就结束。</p>
+      <p><button class="primary" id="start">开始挑战</button></p>`;
+    document.getElementById('start').onclick = () => hiddenLevel(0);
+  }
+  function hiddenLevel(k) {
+    reset();
+    const [cols, rows, nTarget] = hidden[k];
+    const [target, ...others] = sample(ANIMALS, 4 + Math.min(k, 2));
+    const cells = shuffle(Array.from({ length: cols * rows }, (_, i) => i < nTarget ? target : others[Math.floor(Math.random() * others.length)]));
+    let left = nTarget, phase = 'look';
+    app.innerHTML = `<p class="progress">隐藏关卡 第 ${k + 1} / ${hidden.length} 关</p>
+      <p class="hint">记住所有的 <span class="emoji">${target.e}</span> ${target.name}在哪里，一共 ${nTarget} 只</p>
+      <div class="grid" style="--cols: ${cols}">
+        ${cells.map((a, i) => `<button data-i="${i}" disabled>${a.e}</button>`).join('')}
+      </div><p class="msg" id="msg">仔细看…</p><p class="progress" id="speechNote"></p>`;
+    const msg = document.getElementById('msg'), buttons = [...app.querySelectorAll('.grid button')];
+    const reveal = () => buttons.forEach((b, i) => { b.textContent = cells[i].e; b.disabled = true; if (cells[i] === target) b.classList.add('found'); });
+    function countdown(s) {
+      if (s === 0) {
+        phase = 'pick';
+        buttons.forEach(b => { b.textContent = '❓'; b.disabled = false; });
+        msg.textContent = `${target.name}在哪里？还有 ${left} 只`;
+        return;
+      }
+      msg.textContent = `记住位置：${s}`;
+      later(() => countdown(s - 1), 1000);
+    }
+    speak(`请记住${target.name}的位置`, 'zh-CN', () => countdown(MEMO_S));
+    buttons.forEach((b, i) => b.onclick = () => {
+      if (phase !== 'pick') return;
+      if (cells[i] === target) {
+        b.textContent = target.e; b.classList.add('found'); b.disabled = true; beep(660);
+        if (--left) { msg.textContent = `找到了！还有 ${left} 只`; return; }
+        phase = 'done'; reveal();
+        msg.textContent = k + 1 === hidden.length ? '🎉 全部隐藏关卡都通过了！' : '🎉 全记住了！下一关更难。';
+        later(() => k + 1 === hidden.length ? endHidden(hidden.length) : hiddenLevel(k + 1), 1800);
+      } else {
+        phase = 'done'; beep(200); reveal();
+        b.classList.add('nope');
+        msg.textContent = `这里是${cells[i].name}，不是${target.name}。挑战结束，看看它们都在哪里。`;
+        later(() => endHidden(k), 3500);
+      }
+    });
+  }
+
   (function next() {
-    if (round === levels.length) return finish(`你搜索了 ${levels.length} 片草地，观察得很仔细。`);
+    if (round === levels.length) return hiddenIntro();
     let [cols, rows, nTarget] = levels[round];
     if (innerWidth < 600 && cols > rows) [cols, rows] = [rows, cols];
     const [target, ...others] = sample(ANIMALS, 2 + Math.min(round + 2, 5));
