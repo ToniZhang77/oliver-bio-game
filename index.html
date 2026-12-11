@@ -78,7 +78,10 @@
   .tile { background: #fff; border: 2px solid #b9d3b0; border-radius: 12px; padding: 8px 4px; font-size: 16px; line-height: 1.3; }
   .tile img { width: 64px; height: 64px; object-fit: contain; }
   .tile.known { border-color: #3f7d4e; }
-  .tile small { display: block; color: #567; }
+  .tile small, .tile span { display: block; }
+  .tile small { color: #567; }
+  .tile.now { background: #bfe5b3; }
+  .tiles > p { grid-column: 1 / -1; margin: 0; }
   .scene {
     max-width: 520px; min-height: 2.8em; margin: 12px auto; padding: 12px; border-radius: 20px;
     background: #cfe6c5; font-size: min(44px, 9vw); line-height: 1.3;
@@ -473,11 +476,29 @@ function book() {
     ANIMALS.map(a => state.cards.includes(a.id) ? cardHtml(a)
       : `<div class="card locked"><div class="pic">❓</div><h3>还没发现</h3><p>完成一轮观察来解锁</p></div>`).join('') +
     `<p class="hint">🍎 水果图鉴（${state.fruits.length} / ${FRUITS.length}）</p><div class="tiles">` +
-    FRUITS.map(f => { const known = state.fruits.includes(f.id); return `<div class="tile${known ? ' known' : ''}">
-      <img src="fruits/${f.id}.jpg" alt="${f.zh}" loading="lazy"><div>${f.zh}</div><small>${known ? f.en : '？？？'}</small></div>`; }).join('') + '</div>' +
+    `<p class="progress">点一张卡片，可以听它的读音</p>` +
+    FRUITS.map((f, k) => { const known = state.fruits.includes(f.id); return `<button class="tile${known ? ' known' : ''}" data-fruit="${k}">
+      <img src="fruits/${f.id}.jpg" alt="" loading="lazy"><span>${f.zh}</span><small>${known ? f.en : '？？？'}</small></button>`; }).join('') + '</div>' +
     `<p class="hint">🐢 汉字图鉴（${state.hanzi.length} / ${HANZI.length}）</p><div class="tiles">` +
-    HANZI.map(h => { const known = state.hanzi.includes(h.zi); return `<div class="tile${known ? ' known' : ''}">
-      <div class="mini">${glyphSvg(h.zi, 0)}</div><div>${known ? h.zi : '？'}</div></div>`; }).join('') + '</div>';
+    `<p class="progress">点一张卡片，可以听它的读音和词语</p>` +
+    HANZI.map((h, k) => { const known = state.hanzi.includes(h.zi); return `<button class="tile${known ? ' known' : ''}" data-hanzi="${k}">
+      <span class="mini">${glyphSvg(h.zi, 0)}</span><span>${known ? h.zi : '？'}</span></button>`; }).join('') + '</div>' +
+    '<p class="progress" id="speechNote"></p>';
+  // 还没认识的卡片不读出答案：水果只读中文名，汉字只提醒去猜
+  const tiles = [...app.querySelectorAll('.tile')];
+  // 换了一张卡片后，上一张卡片没读完的部分不再接着读
+  let turn = 0;
+  const mark = t => { tiles.forEach(x => x.classList.toggle('now', x === t)); return ++turn; };
+  const done = (t, my) => () => { if (my === turn) t.classList.remove('now'); };
+  app.querySelectorAll('[data-fruit]').forEach(t => t.onclick = () => {
+    const f = FRUITS[t.dataset.fruit], my = mark(t);
+    if (state.fruits.includes(f.id)) speak(f.zh, 'zh-CN', () => { if (my === turn) speak(f.en, 'en-US', done(t, my)); });
+    else speak(f.zh, 'zh-CN', done(t, my));
+  });
+  app.querySelectorAll('[data-hanzi]').forEach(t => t.onclick = () => {
+    const h = HANZI[t.dataset.hanzi], my = mark(t);
+    speak(state.hanzi.includes(h.zi) ? `${h.zi}，可以组成：${WORDS[h.zi].join('，')}` : '这个字还没有认识，去甲骨文里猜一猜吧', 'zh-CN', done(t, my));
+  });
 }
 
 function playHanzi() {
