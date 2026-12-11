@@ -470,6 +470,8 @@ function home() {
   });
 }
 
+// 单个字放在一句话的最开头时，有的设备会读不出来，所以前面加一句引导
+const hanziSpeech = zi => `这个字读：${zi}。${zi}，可以组成：${WORDS[zi].join('，')}`;
 function book() {
   reset();
   app.innerHTML = `<p class="hint">📖 我的图鉴（${state.cards.length} / ${ANIMALS.length}）</p>` +
@@ -497,7 +499,7 @@ function book() {
   });
   app.querySelectorAll('[data-hanzi]').forEach(t => t.onclick = () => {
     const h = HANZI[t.dataset.hanzi], my = mark(t);
-    speak(state.hanzi.includes(h.zi) ? `${h.zi}，可以组成：${WORDS[h.zi].join('，')}` : '这个字还没有认识，去甲骨文里猜一猜吧', 'zh-CN', done(t, my));
+    speak(state.hanzi.includes(h.zi) ? hanziSpeech(h.zi) : '这个字还没有认识，去甲骨文里猜一猜吧', 'zh-CN', done(t, my));
   });
 }
 
@@ -538,7 +540,7 @@ function playHanzi() {
           <figure style="animation-delay: 1.8s"><div class="box">${h.zi}</div><figcaption>今天<br>我们写的字</figcaption></figure>
         </div>`;
       const words = WORDS[h.zi];
-      speak(`${h.zi}，可以组成：${words.join('，')}`, 'zh-CN');
+      speak(hanziSpeech(h.zi), 'zh-CN');
       msg.innerHTML = `甲骨文画的是：${h.hint}。<br>"${h.zi}"可以组成：<b>${words.join('、')}</b><br><button class="primary" id="go">${i + 1 === quiz.length ? '完成' : '下一个字'}</button>`;
       document.getElementById('go').onclick = () => { i++; next(); };
       waitForSpeech(document.getElementById('go'));
