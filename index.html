@@ -164,6 +164,33 @@
   .sudoku button.bad { color: #d0342c; background: #fde3e0; }
   .pad { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 420px; margin: 8px auto; }
   .pad button { padding: 8px 0; font-size: 24px; }
+  .jungle {
+    display: grid; grid-template-columns: repeat(7, 1fr); gap: 1px; width: min(392px, calc(100vw - 24px));
+    margin: 12px auto; border: 3px solid #5d7f4a; background: #5d7f4a;
+  }
+  .jungle button, .jungle button:hover:not(:disabled) { background: var(--bg, #e3f0d6); }
+  .jungle button {
+    aspect-ratio: 1; min-width: 0; padding: 0; border: 0; border-radius: 0; color: #8a7a55;
+    font-size: min(18px, 4.5vw); line-height: 1; display: flex; align-items: center; justify-content: center;
+  }
+  .jungle .river { --bg: #9fd0ee; }
+  .jungle .trap { --bg: #f3e3c3; }
+  .jungle .den { --bg: #f5cf6b; }
+  .jungle .last { box-shadow: inset 0 0 0 2px #f0b429; }
+  .jungle .sel { box-shadow: inset 0 0 0 4px #f0b429; }
+  .jungle .can { box-shadow: inset 0 0 0 4px #3f9d4e; }
+  .jungle .pc {
+    width: 84%; height: 84%; display: flex; align-items: center; justify-content: center; position: relative;
+    font-size: min(26px, 6.4vw); border: 3px solid;
+  }
+  .jungle .p1 { background: #fbd9d5; border-color: #d0342c; border-radius: 50%; }
+  .jungle .p2 { background: #d3e6fa; border-color: #1f6fb2; border-radius: 22%; }
+  .jungle .pc i {
+    position: absolute; right: -4px; bottom: -4px; min-width: 16px; padding: 1px 0; border: 1px solid #999; border-radius: 50%;
+    background: #fff; color: #24402b; font: bold 12px/1 sans-serif;
+  }
+  .rules { max-width: 520px; margin: 16px auto 0; }
+  .rules li { margin: 4px 0; }
   .tile .mini { width: 64px; height: 64px; margin: 0 auto; color: #4a3a1c; }
   @media (max-width: 600px) {
     body { font-size: 18px; }
@@ -435,13 +462,14 @@ function home() {
       <button data-go="math"><span class="big">🧮</span>算一算<small>数数小动物，做加减法</small></button>
       <button data-go="hanzi"><span class="big">🐢</span>甲骨文<small>猜猜古人画的是哪个字</small></button>
       <button data-go="times"><span class="big">✖️</span>乘法口诀<small>听一听，跟着读</small></button>
-      <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋、数独</small></button>
+      <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋、数独、斗兽棋</small></button>
       <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}</small></button>
     </div>
     <details><summary>给家长的说明</summary>
       <p>每轮约 2–3 分钟，建议每天 ${DAILY_ROUNDS} 轮。点错不扣分、不计时，每完成一轮就解锁一张卡片，奖励的是"做完"，不是"做对"。</p>
       <p>同一个游戏最多连续玩 ${MAX_STREAK} 轮，之后要先完成一轮别的游戏才能再玩；第二天自动恢复。</p>
       <p>乘法口诀只有朗读和跟读，没有测验：选一个数字，"朗读"会把这一行连着读完，"跟读"每读一句会停 3 秒让孩子跟着读。它不计入每天的轮数，也不解锁卡片。</p>
+      <p>斗兽棋：7 × 9 的棋盘，孩子是红方（在下面，圆形棋子）先走，可以选和电脑下（简单 / 普通）或两个人下。棋子右下角的数字是大小，棋盘下面有"怎么玩"的规则说明。规则用的是常见的一种：鼠能吃象、象不能吃鼠，河里和岸上的棋子不能互相吃，狮虎跳河会被河里的鼠挡住。</p>
       <p>数独："学数独"有 ${SUDOKU_LESSONS.length} 课，依次教行、列、宫三条规则和两种找数字的办法；"做数独"分三档：简单（4×4）、中等（6×6）、难（9×9）。题目每次随机生成，都只有一个答案。填的数字和同一行、列、宫里的数字重复时会变红；"提示"会指出该看哪一格、为什么，尽量不直接给答案。</p>
       <p>小游戏里有五子棋、小蜜蜂、是男人就撑过30秒、儿童围棋和数独。儿童围棋分两部分："学围棋"是 ${GO_LESSONS.length} 道由易到难的题（吃子、逃跑、连接、双打吃、征子、做眼、点眼），孩子下黑棋，下错了会自动重来；"下一盘"是 9 × 9 棋盘，可以选"吃子比赛"（先吃到 5 颗子赢，适合刚入门）或"围棋（数子）"，对手可以选电脑（简单 / 普通）或两个人下。数子时棋盘上的棋子都算活子，所以停一手之前要先把对方的死子吃掉；电脑水平只有入门程度。</p>
       <p>五子棋：棋盘是 11 × 11，孩子执黑先下，可以选和电脑下（简单 / 普通）或两个人下。小蜜蜂：左右移动飞船打蜜蜂，飞船自动发射，有 3 条命，一关比一关快。是男人就撑过30秒：拖动飞机躲子弹，碰到一颗就结束，时间越长子弹越多。小游戏不计入每天的轮数，不解锁卡片，也没有次数限制。</p>
@@ -671,12 +699,182 @@ function playGames() {
       <button id="bees"><span class="big">🐝</span>小蜜蜂<small>开飞船，打蜜蜂</small></button>
       <button id="dodge"><span class="big">✈️</span>是男人就撑过30秒<small>开飞机，躲子弹</small></button>
       <button id="go"><span class="big">⚪</span>儿童围棋<small>学吃子，下一盘</small></button>
-      <button id="sudoku"><span class="big">🔢</span>数独<small>每行每列不重复</small></button></div>`;
+      <button id="sudoku"><span class="big">🔢</span>数独<small>每行每列不重复</small></button>
+      <button id="jungle"><span class="big">🐘</span>斗兽棋<small>大吃小，鼠吃象</small></button></div>`;
+  document.getElementById('jungle').onclick = playJungle;
   document.getElementById('sudoku').onclick = playSudoku;
   document.getElementById('gomoku').onclick = playGomoku;
   document.getElementById('bees').onclick = playBees;
   document.getElementById('dodge').onclick = playDodge;
   document.getElementById('go').onclick = playGo;
+}
+
+// ---------- 斗兽棋 ----------
+// 棋盘 7 列 × 9 行，一维数组；0 空，否则 玩家（1 下方，2 上方）× 16 + 大小（1 鼠 … 8 象）
+const JUNGLE = (() => {
+  const W = 7, H = 9, N = W * H;
+  const NAMES = ['', '鼠', '猫', '狗', '狼', '豹', '虎', '狮', '象'], EMOJI = ['', '🐭', '🐱', '🐶', '🐺', '🐆', '🐯', '🦁', '🐘'];
+  const VALUE = [0, 500, 200, 300, 400, 500, 800, 900, 1000];
+  const river = Array.from({ length: N }, (_, i) => { const x = i % W, y = (i - x) / W; return y >= 3 && y <= 5 && x % 3 !== 0; });
+  const DEN = [-1, 59, 3], TRAPS = [[], [58, 60, 52], [2, 4, 10]]; // 下标是玩家
+  const owner = v => v >> 4, rank = v => v & 15;
+  const start = () => {
+    const b = Array(N).fill(0);
+    [[0, 7], [6, 6], [8, 3], [12, 2], [14, 1], [16, 5], [18, 4], [20, 8]].forEach(([i, r]) => { b[i] = 32 + r; b[N - 1 - i] = 16 + r; });
+    return b;
+  };
+  function canTake(b, from, to) {
+    const a = b[from], t = b[to];
+    if (owner(a) === owner(t) || river[from] !== river[to]) return false;
+    if (TRAPS[owner(a)].includes(to)) return true; // 对方掉进了我的陷阱
+    if (rank(a) === 1 && rank(t) === 8) return true;
+    if (rank(a) === 8 && rank(t) === 1) return false;
+    return rank(a) >= rank(t);
+  }
+  function moves(b, p) {
+    const out = [];
+    for (let i = 0; i < N; i++) {
+      if (owner(b[i]) !== p) continue;
+      const r = rank(b[i]), x = i % W;
+      for (const d of [-W, W, -1, 1]) {
+        if ((d === -1 && x === 0) || (d === 1 && x === W - 1)) continue;
+        let j = i + d;
+        if (j < 0 || j >= N) continue;
+        if (river[j] && r !== 1) {
+          if (r !== 6 && r !== 7) continue;
+          let blocked = false; // 狮、虎跳河：河里有鼠就跳不过去
+          while (river[j]) { if (b[j]) blocked = true; j += d; }
+          if (blocked) continue;
+        }
+        if (j === DEN[p] || (b[j] && !canTake(b, i, j))) continue;
+        out.push([i, j]);
+      }
+    }
+    return out;
+  }
+  function evaluate(b) { // 对上方（2）有利为正
+    let s = 0;
+    for (let i = 0; i < N; i++) {
+      if (!b[i]) continue;
+      const p = owner(b[i]), x = i % W, y = (i - x) / W;
+      const v = VALUE[rank(b[i])] + (11 - Math.abs(x - 3) - Math.abs(y - (p === 2 ? H - 1 : 0))) * 12;
+      s += p === 2 ? v : -v;
+    }
+    return s;
+  }
+  function search(b, p, depth, alpha, beta) {
+    const ms = moves(b, p);
+    if (!ms.length) return -90000 - depth;
+    ms.sort((m, n) => (b[n[1]] ? 1 : 0) - (b[m[1]] ? 1 : 0));
+    for (const [i, j] of ms) {
+      let s;
+      if (j === DEN[3 - p]) s = 90000 + depth;
+      else {
+        const t = b[j];
+        b[j] = b[i]; b[i] = 0;
+        s = depth <= 1 ? (p === 2 ? 1 : -1) * evaluate(b) : -search(b, 3 - p, depth - 1, -beta, -alpha);
+        b[i] = b[j]; b[j] = t;
+      }
+      if (s > alpha) alpha = s;
+      if (alpha >= beta) break;
+    }
+    return alpha;
+  }
+  // 往后想 depth 步，返回 p 最好的一步 [from, to]
+  function best(b, p, depth) {
+    b = b.slice();
+    let top = null, topS = -Infinity;
+    for (const [i, j] of shuffle(moves(b, p))) {
+      let s;
+      if (j === DEN[3 - p]) s = 99999;
+      else {
+        const t = b[j];
+        b[j] = b[i]; b[i] = 0;
+        s = depth <= 1 ? (p === 2 ? 1 : -1) * evaluate(b) : -search(b, 3 - p, depth - 1, -Infinity, -topS);
+        b[i] = b[j]; b[j] = t;
+      }
+      if (s > topS) { topS = s; top = [i, j]; }
+    }
+    return top;
+  }
+  return { W, N, NAMES, EMOJI, river, DEN, TRAPS, owner, rank, start, canTake, moves, best };
+})();
+
+function playJungle() {
+  reset();
+  const J = JUNGLE, SIDE = ['', '红方', '蓝方'];
+  const MODES = { easy: '和电脑下（简单）', normal: '和电脑下（普通）', two: '两个人下' };
+  let mode = MODES[state.jungleMode] ? state.jungleMode : 'easy';
+  let board, turn, over, busy, sel, targets, last, note, result, cells;
+  const who = p => mode === 'two' ? SIDE[p] : p === 1 ? '你' : '电脑';
+  const name = v => J.NAMES[J.rank(v)];
+  const terrain = i => J.river[i] ? 'river' : J.DEN.includes(i) ? 'den' : J.TRAPS[1].includes(i) || J.TRAPS[2].includes(i) ? 'trap' : '';
+
+  function paint() {
+    cells.forEach((c, i) => {
+      const v = board[i], t = terrain(i);
+      c.className = t + (last.includes(i) ? ' last' : '') + (i === sel ? ' sel' : '') + (targets.includes(i) ? ' can' : '');
+      c.innerHTML = v ? `<span class="pc p${J.owner(v)}">${J.EMOJI[J.rank(v)]}<i>${J.rank(v)}</i></span>` : t === 'den' ? '穴' : t === 'trap' ? '陷' : '';
+      c.setAttribute('aria-label', v ? `${SIDE[J.owner(v)]}${name(v)}` : { river: '河', den: '兽穴', trap: '陷阱', '': '空地' }[t]);
+    });
+    const prompt = mode === 'two' ? `轮到${SIDE[turn]}了` : turn === 1 ? '轮到你了（红方，在下面）' : '电脑在想…';
+    document.getElementById('msg').textContent = over ? result : (note ? note + ' ' : '') + prompt;
+  }
+  function move(i, j) {
+    const a = board[i], t = board[j];
+    board[j] = a; board[i] = 0; last = [i, j]; sel = -1; targets = [];
+    note = t ? `${who(turn)}的${name(a)}吃掉了${who(3 - turn)}的${name(t)}！` : '';
+    beep(t ? 880 : turn === 1 ? 520 : 660);
+    const cheer = mode !== 'two' && turn === 2 ? '' : '🎉 ';
+    if (j === J.DEN[3 - turn]) { over = true; result = `${cheer}${who(turn)}的${name(a)}走进了对方的兽穴，${who(turn)}赢了！`; }
+    else if (!J.moves(board, 3 - turn).length) { over = true; result = `${cheer}${who(3 - turn)}没有棋可走了，${who(turn)}赢了！`; }
+    if (over) return paint();
+    turn = 3 - turn; paint();
+    if (mode !== 'two' && turn === 2) {
+      busy = true;
+      later(() => {
+        busy = false;
+        // 简单：一半的时候随便走，另一半只看眼前一步
+        const m = mode === 'easy' && Math.random() < 0.5 ? sample(J.moves(board, 2), 1)[0] : J.best(board, 2, mode === 'easy' ? 1 : 4);
+        move(m[0], m[1]);
+      }, 700);
+    }
+  }
+  function click(i) {
+    if (over || busy) return;
+    if (sel >= 0 && targets.includes(i)) return move(sel, i);
+    sel = -1; targets = [];
+    if (J.owner(board[i]) === turn) {
+      sel = i;
+      targets = J.moves(board, turn).filter(m => m[0] === i).map(m => m[1]);
+      note = targets.length ? `选了${name(board[i])}（${J.rank(board[i])}）。点绿色的格子走棋。` : `${name(board[i])}现在走不了，换一个棋子。`;
+    } else note = board[i] ? '这是对方的棋子，先点自己的棋子。' : '';
+    paint();
+  }
+  function start() {
+    reset();
+    board = J.start(); turn = 1; over = false; busy = false; sel = -1; targets = []; last = []; note = ''; result = '';
+    app.innerHTML = `<p class="hint">🐘 斗兽棋：先走进对方的兽穴就赢了</p>
+      <p class="msg" id="msg"></p>
+      <div class="jungle">${board.map(() => '<button></button>').join('')}</div>
+      <p class="progress">大小：${[8, 7, 6, 5, 4, 3, 2, 1].map(r => `${J.EMOJI[r]}${J.NAMES[r]}${r}`).join(' › ')}。鼠能吃象。</p>
+      <div class="controls">${Object.keys(MODES).map(k => `<button data-mode="${k}"${k === mode ? ' class="on"' : ''}>${MODES[k]}</button>`).join('')}</div>
+      <p><button class="primary" id="again">重新开始</button></p>
+      <details class="rules"><summary>怎么玩</summary><ul>
+        <li>红方在下面，先走。每次走一格，只能上下左右走，不能斜着走。先点自己的棋子，再点绿色的格子。</li>
+        <li>大的能吃小的，一样大的也能吃。象最大，鼠最小，但是鼠能吃象，象不能吃鼠。</li>
+        <li>只有鼠能下河。狮和虎能跳过河，但是河里有鼠挡着的时候跳不过去。</li>
+        <li>河里的鼠和岸上的棋子不能互相吃。</li>
+        <li>走进对方的陷阱（"陷"）以后，对方的任何棋子都能吃掉它。</li>
+        <li>不能走进自己的兽穴（"穴"）。先走进对方的兽穴，或者让对方没有棋可走，就赢了。</li>
+      </ul></details>`;
+    cells = [...app.querySelectorAll('.jungle button')];
+    cells.forEach((c, i) => c.onclick = () => click(i));
+    app.querySelectorAll('[data-mode]').forEach(b => b.onclick = () => { mode = b.dataset.mode; state.jungleMode = mode; save(); start(); });
+    document.getElementById('again').onclick = start;
+    paint();
+  }
+  start();
 }
 
 // ---------- 数独 ----------
