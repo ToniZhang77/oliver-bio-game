@@ -82,6 +82,8 @@
   .tile small { color: #567; }
   .tile.now, .card.now { background: #bfe5b3; }
   .card.sea { background: #e4f1fb; border-color: #1f6fb2; font-size: 17px; line-height: 1.6; }
+  .card.sea.locked { width: 150px; padding: 10px; color: #7d8ea3; }
+  .card.sea.locked .art { width: 96px; height: 96px; }
   .card.sea .pic { display: block; }
   .card.sea .art { display: block; width: 120px; height: 120px; margin: 0 auto 4px; }
   .chain { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 12px 0; font-size: min(30px, 7vw); }
@@ -572,7 +574,7 @@ function home() {
       <button data-go="hanzi"><span class="big">🐢</span>甲骨文<small>猜猜古人画的是哪个字</small></button>
       <button data-go="times"><span class="big">✖️</span>乘法口诀<small>听一听，跟着读</small></button>
       <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋、数独、斗兽棋</small></button>
-      <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}${state.sea.length ? `，深海 ${state.sea.length} / ${SEA.length}` : ''}</small></button>
+      <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}，深海 ${state.sea.length} / ${SEA.length}</small></button>
     </div>
     <details><summary>给家长的说明</summary>
       <p>每轮约 2–3 分钟，建议每天 ${DAILY_ROUNDS} 轮。点错不扣分、不计时，每完成一轮就解锁一张卡片，奖励的是"做完"，不是"做对"。</p>
@@ -585,7 +587,7 @@ function home() {
       <p>找一找做完 5 片草地后会出现隐藏关卡（共 5 关，从 3×3 到 4×4）：先读出要找的动物，看 3 秒后全部盖住，凭记忆点出目标动物，选错一次挑战就结束。不管闯到第几关，这一轮都算完成并解锁卡片。</p>
       <p>找一找练选择性注意，拍一拍练冲动控制，记一记练工作记忆。解锁的卡片可以抄到纸质分类卡上，周日小讲座时用。</p>
       <p>认水果每轮 ${FRUIT_QUIZ} 题，优先出还没认识的水果；第一次就选对才算"认识"。打开声音后，选对时会读出英语单词。</p>
-      <p>算一算是 10 以内的加减法。先做两个数的题（配有可以数的小动物），连续 ${MATH_STREAK} 题一次就算对，就升级到三个数的运算：先带着分两步做一道示范题，再自己做。三个数的题连续 ${MATH_STREAK} 题一次算对，就解锁一张隐藏的深海生物卡片（共 ${SEA.length} 张，每张有手绘的图和一句特点介绍，解锁第一张后才会出现在图鉴里）。两个数最多做 ${MATH_MAX2} 题、三个数最多做 ${MATH_MAX3} 题，没达到也算完成一轮。</p>
+      <p>算一算是 10 以内的加减法。先做两个数的题（配有可以数的小动物），连续 ${MATH_STREAK} 题一次就算对，就升级到三个数的运算：先带着分两步做一道示范题，再自己做。三个数的题连续 ${MATH_STREAK} 题一次算对，就解锁一张隐藏的深海生物卡片（共 ${SEA.length} 张，每张有手绘的图和一句特点介绍；图鉴里没赢得的卡片只显示图，不显示名字和介绍）。两个数最多做 ${MATH_MAX2} 题、三个数最多做 ${MATH_MAX3} 题，没达到也算完成一轮。</p>
       <p>甲骨文每轮 ${HANZI_QUIZ} 个字，共 ${HANZI.length} 个字，从简单的象形字开始，认识了再出后面的字。打开声音后，选错时会把正确的字读两遍作为提示；选对后会显示并读出 3 个用这个字组成的词语。先看甲骨文猜字，选对后展示"甲骨文 → 小篆 → 今天"的演变。字形说明是给孩子的简化讲法，个别字的本义学界有不同看法。</p>
       <p>甲骨文字形来自 Oracular 鏡原甲骨文字体（Peichao Qin），小篆字形来自开元小篆与全字库说文解字，均有开放授权，详见
         <a href="https://github.com/ToniZhang77/oliver-bio-game/blob/main/CREDITS.md">CREDITS.md</a>。</p>
@@ -609,7 +611,7 @@ function home() {
 
 // 单个字放在一句话的最开头时，有的设备会读不出来，所以前面加一句引导
 const hanziSpeech = zi => `这个字读：${zi}。${zi}，可以组成：${WORDS[zi].join('，')}`;
-const seaPic = s => SEA_ART[s.name] ? `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${s.name}"><defs><clipPath id="seaClip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#seaClip)"><circle cx="50" cy="50" r="49" fill="#0b2545"/>${SEA_ART[s.name]}</g></svg>` : s.e;
+const seaPic = (s, label = s.name) => SEA_ART[s.name] ? `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${label}"><defs><clipPath id="seaClip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#seaClip)"><circle cx="50" cy="50" r="49" fill="#0b2545"/>${SEA_ART[s.name]}</g></svg>` : s.e;
 const seaCardHtml = (k, tag = 'div') => `<${tag} class="card sea" data-sea="${k}"><span class="pic">${seaPic(SEA[k])}</span><h3>${SEA[k].name}</h3><p>${SEA[k].fact}</p></${tag}>`;
 function book() {
   reset();
@@ -624,15 +626,16 @@ function book() {
     `<p class="progress">点一张卡片，可以听它的读音和词语</p>` +
     HANZI.map((h, k) => { const known = state.hanzi.includes(h.zi); return `<button class="tile${known ? ' known' : ''}" data-hanzi="${k}">
       <span class="mini">${glyphSvg(h.zi, 0)}</span><span>${known ? h.zi : '？'}</span></button>`; }).join('') + '</div>' +
-    (state.sea.length ? `<p class="hint">🌊 深海图鉴（${state.sea.length} / ${SEA.length}）</p>
-      <p class="progress">点一张卡片，可以听它的介绍。还有 ${SEA.length - state.sea.length} 种深海生物等你发现。</p>` +
-      state.sea.map(k => seaCardHtml(k, 'button')).join('') : '') +
+    `<p class="hint">🌊 深海图鉴（${state.sea.length} / ${SEA.length}）</p>
+      <p class="progress">在"算一算"里，三个数的运算连续答对 ${MATH_STREAK} 题，就能认识一种深海生物。点认识了的卡片，可以听它的介绍。</p>` +
+      SEA.map((s, k) => state.sea.includes(k) ? seaCardHtml(k, 'button')
+        : `<button class="card sea locked" data-sea="${k}"><span class="pic">${seaPic(s, '还没认识的深海生物')}</span><h3>？？？</h3></button>`).join('') +
     '<p class="progress" id="speechNote"></p>';
   // 还没认识的卡片不读出答案：水果只读中文名，汉字只提醒去猜
   const tiles = [...app.querySelectorAll('.tile, [data-sea]')];
   app.querySelectorAll('[data-sea]').forEach(t => t.onclick = () => {
-    const s = SEA[t.dataset.sea], my = mark(t);
-    speak(`${s.name}。${s.fact.replace(/"/g, '')}`, 'zh-CN', done(t, my));
+    const k = +t.dataset.sea, s = SEA[k], my = mark(t);
+    speak(state.sea.includes(k) ? `${s.name}。${s.fact.replace(/"/g, '')}` : '这种深海生物还没有认识，去算一算里赢得它吧', 'zh-CN', done(t, my));
   });
   // 换了一张卡片后，上一张卡片没读完的部分不再接着读
   let turn = 0;
