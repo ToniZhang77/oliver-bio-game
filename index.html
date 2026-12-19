@@ -82,6 +82,7 @@
   .tile small { color: #567; }
   .tile.now, .card.now { background: #bfe5b3; }
   .card.sea { background: #e4f1fb; border-color: #1f6fb2; font-size: 17px; line-height: 1.6; }
+  .card.bug { background: #eef7e4; border-color: #3f7d4e; }
   .card.sea.locked { width: 150px; padding: 10px; color: #7d8ea3; }
   .card.sea.locked .art { width: 96px; height: 96px; }
   .card.sea .pic { display: block; }
@@ -230,6 +231,7 @@
 
 <script src="glyphs.js"></script>
 <script src="sea-art.js"></script>
+<script src="bugs.js"></script>
 <script>
 const ANIMALS = [
   { id: 'bee', e: '🐝', name: '蜜蜂', eats: '花蜜和花粉', lives: '蜂巢', fact: '会用"跳舞"告诉同伴花在哪里。' },
@@ -263,6 +265,7 @@ const FRUITS = `apple 苹果 apple|green-apple 青苹果 green apple|apricot 杏
 |watermelon 西瓜 watermelon`.split('|').map(s => { const [id, zh, ...en] = s.trim().split(' '); return { id, zh, en: en.join(' ') }; });
 const FRUIT_QUIZ = 8;
 const MATH_STREAK = 3, MATH_MAX2 = 12, MATH_MAX3 = 10, SEA_HALF = 50;
+const TIMES_STREAK = 3, TIMES_MAX = 8, BUG_HALF = 50, BUG_EASY_ROWS = 5;
 // 隐藏图鉴：深海生物。每行：图标 名字|一句话介绍
 const SEA = `🐟 鮟鱇鱼|头上有一根会发光的"钓鱼竿"，用来引诱猎物。
 🐟 角鮟鱇|雄鱼很小，会咬住雌鱼，一辈子不松口。
@@ -437,7 +440,7 @@ const today = () => new Date().toLocaleDateString('sv');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sample = (a, n) => shuffle(a).slice(0, n);
 
-let state = { cards: [], fruits: [], hanzi: [], sea: [], log: {}, sound: true, last: {} };
+let state = { cards: [], fruits: [], hanzi: [], sea: [], bugs: [], log: {}, sound: true, last: {} };
 const MAX_STREAK = 2;
 let currentGame = null;
 const isLocked = id => state.last.id === id && state.last.n >= MAX_STREAK && state.last.day === today();
@@ -574,12 +577,12 @@ function home() {
       <button data-go="hanzi"><span class="big">🐢</span>甲骨文<small>猜猜古人画的是哪个字</small></button>
       <button data-go="times"><span class="big">✖️</span>乘法口诀<small>听一听，跟着读</small></button>
       <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋、数独、斗兽棋</small></button>
-      <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}，深海 ${state.sea.length} / ${SEA.length}</small></button>
+      <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}，深海 ${state.sea.length} / ${SEA.length}，昆虫 ${state.bugs.length} / ${BUGS.length}</small></button>
     </div>
     <details><summary>给家长的说明</summary>
       <p>每轮约 2–3 分钟，建议每天 ${DAILY_ROUNDS} 轮。点错不扣分、不计时，每完成一轮就解锁一张卡片，奖励的是"做完"，不是"做对"。</p>
       <p>同一个游戏最多连续玩 ${MAX_STREAK} 轮，之后要先完成一轮别的游戏才能再玩；第二天自动恢复。</p>
-      <p>乘法口诀只有朗读和跟读，没有测验：选一个数字，"朗读"会把这一行连着读完，"跟读"每读一句会停 3 秒让孩子跟着读。它不计入每天的轮数，也不解锁卡片。</p>
+      <p>乘法口诀：选一个数字，"朗读"会把这一行连着读完，"跟读"每读一句会停 3 秒让孩子跟着读。把一行完整听完或跟读完之后，"✏️ 算一算"才能点：考的就是这一行的乘法，连续 ${TIMES_STREAK} 题一次算对，就随机赢得一张昆虫卡片（1–${BUG_EASY_ROWS} 的口诀赢前 ${BUG_HALF} 种，${BUG_EASY_ROWS + 1}–9 的口诀赢后 ${BUGS.length - BUG_HALF} 种，可能抽到已经有的）。每次最多 ${TIMES_MAX} 题，做完要再听一遍口诀才能再算。它不计入每天的轮数。</p>
       <p>斗兽棋：7 × 9 的棋盘，孩子是红方（在下面，圆形棋子）先走，可以选和电脑下（简单 / 普通）或两个人下。棋子右下角的数字是大小，棋盘下面有"怎么玩"的规则说明。规则用的是常见的一种：鼠能吃象、象不能吃鼠，河里和岸上的棋子不能互相吃，狮虎跳河会被河里的鼠挡住。</p>
       <p>数独："学数独"有 ${SUDOKU_LESSONS.length} 课，依次教行、列、宫三条规则和两种找数字的办法；"做数独"分三档：简单（4×4）、中等（6×6）、难（9×9）。题目每次随机生成，都只有一个答案。填的数字和同一行、列、宫里的数字重复时会变红；"提示"会指出该看哪一格、为什么，尽量不直接给答案。</p>
       <p>小游戏里有五子棋、小蜜蜂、是男人就撑过30秒、儿童围棋和数独。儿童围棋分两部分："学围棋"是 ${GO_LESSONS.length} 道由易到难的题（吃子、逃跑、连接、双打吃、征子、做眼、点眼），孩子下黑棋，下错了会自动重来；"下一盘"是 9 × 9 棋盘，可以选"吃子比赛"（先吃到 5 颗子赢，适合刚入门）或"围棋（数子）"，对手可以选电脑（简单 / 普通）或两个人下。数子时棋盘上的棋子都算活子，所以停一手之前要先把对方的死子吃掉；电脑水平只有入门程度。</p>
@@ -612,6 +615,8 @@ function home() {
 // 单个字放在一句话的最开头时，有的设备会读不出来，所以前面加一句引导
 const hanziSpeech = zi => `这个字读：${zi}。${zi}，可以组成：${WORDS[zi].join('，')}`;
 const seaPic = (s, label = s.name) => SEA_ART[s.name] ? `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${label}"><defs><clipPath id="seaClip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#seaClip)"><circle cx="50" cy="50" r="49" fill="#0b2545"/>${SEA_ART[s.name]}</g></svg>` : s.e;
+const bugPic = (b, label = b.name) => `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${label}"><defs><clipPath id="seaClip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#seaClip)"><circle cx="50" cy="50" r="49" fill="#cfe6f5"/>${BUG_ART[b.name]}</g></svg>`;
+const bugCardHtml = (k, tag = 'div') => `<${tag} class="card sea bug" data-bug="${k}"><span class="pic">${bugPic(BUGS[k])}</span><h3>${BUGS[k].name}</h3><p>${BUGS[k].fact}</p></${tag}>`;
 const seaCardHtml = (k, tag = 'div') => `<${tag} class="card sea" data-sea="${k}"><span class="pic">${seaPic(SEA[k])}</span><h3>${SEA[k].name}</h3><p>${SEA[k].fact}</p></${tag}>`;
 function book() {
   reset();
@@ -630,9 +635,17 @@ function book() {
       <p class="progress">在"算一算"里连续答对 ${MATH_STREAK} 题，就能赢得一张：两个数的运算赢前 ${SEA_HALF} 种，三个数的运算赢后 ${SEA.length - SEA_HALF} 种。点认识了的卡片，可以听它的介绍。</p>` +
       SEA.map((s, k) => state.sea.includes(k) ? seaCardHtml(k, 'button')
         : `<button class="card sea locked" data-sea="${k}"><span class="pic">${seaPic(s, '还没认识的深海生物')}</span><h3>？？？</h3></button>`).join('') +
+    `<p class="hint">🐞 昆虫图鉴（${state.bugs.length} / ${BUGS.length}）</p>
+      <p class="progress">在"乘法口诀"里听完一行口诀，再连续算对 ${TIMES_STREAK} 题，就能赢得一张：1–${BUG_EASY_ROWS} 的口诀赢前 ${BUG_HALF} 种，${BUG_EASY_ROWS + 1}–9 的口诀赢后 ${BUGS.length - BUG_HALF} 种。点认识了的卡片，可以听它的介绍。</p>` +
+      BUGS.map((b, k) => state.bugs.includes(k) ? bugCardHtml(k, 'button')
+        : `<button class="card sea bug locked" data-bug="${k}"><span class="pic">${bugPic(b, '还没认识的昆虫')}</span><h3>？？？</h3></button>`).join('') +
     '<p class="progress" id="speechNote"></p>';
   // 还没认识的卡片不读出答案：水果只读中文名，汉字只提醒去猜
-  const tiles = [...app.querySelectorAll('.tile, [data-sea]')];
+  const tiles = [...app.querySelectorAll('.tile, [data-sea], [data-bug]')];
+  app.querySelectorAll('[data-bug]').forEach(t => t.onclick = () => {
+    const k = +t.dataset.bug, b = BUGS[k], my = mark(t);
+    speak(state.bugs.includes(k) ? `${b.name}。${b.fact.replace(/"/g, '')}` : '这种昆虫还没有认识，去乘法口诀里赢得它吧', 'zh-CN', done(t, my));
+  });
   app.querySelectorAll('[data-sea]').forEach(t => t.onclick = () => {
     const k = +t.dataset.sea, s = SEA[k], my = mark(t);
     speak(state.sea.includes(k) ? `${s.name}。${s.fact.replace(/"/g, '')}` : '这种深海生物还没有认识，去算一算里赢得它吧', 'zh-CN', done(t, my));
@@ -846,24 +859,80 @@ function playTimes() {
   const ZH = '零一二三四五六七八九', FOLLOW_MS = 3000;
   const cn = p => p < 10 ? ZH[p] : p === 10 ? '一十' : (p < 20 ? '' : ZH[Math.floor(p / 10)]) + '十' + (p % 10 ? ZH[p % 10] : '');
   const verse = (i, n) => ZH[i] + ZH[n] + (i * n < 10 ? '得' : '') + cn(i * n);
-  let row = state.timesRow || 1, run = 0;
-  (function draw() {
+  let row = state.timesRow || 1, run = 0, readRow = 0;
+  const half = () => row <= BUG_EASY_ROWS ? 0 : 1;
+  function quizEnd(html) {
+    readRow = 0;
+    app.innerHTML = `${html}<p><button class="primary" id="again">再听口诀</button></p><p class="progress" id="speechNote"></p>`;
+    document.getElementById('again').onclick = draw;
+  }
+  function quiz() {
+    run++; stopSpeech();
+    let asked = 0, streak = 0, lastI = 0;
+    (function next() {
+      if (streak === TIMES_STREAK) {
+        const k = half() * BUG_HALF + Math.floor(Math.random() * (half() ? BUGS.length - BUG_HALF : BUG_HALF)), had = state.bugs.includes(k);
+        if (!had) { state.bugs.push(k); save(); }
+        beep(880);
+        return quizEnd(`<p class="hint">🐞 ${row} 的乘法连续答对 ${TIMES_STREAK} 题！${had ? '你又遇到了一位老朋友：' : `你认识了一种新的昆虫（${state.bugs.length} / ${BUGS.length}）：`}</p>${bugCardHtml(k)}`);
+      }
+      if (asked === TIMES_MAX) return quizEnd(`<p class="hint">这次算了 ${TIMES_MAX} 题。</p><p class="msg">连续 ${TIMES_STREAK} 题一次算对，就能赢得一张昆虫卡片。再听一遍口诀，再来试试。</p>`);
+      let i;
+      do i = 1 + Math.floor(Math.random() * row); while (row > 1 && i === lastI);
+      lastI = i;
+      const answer = i * row, v = verse(i, row);
+      const options = [answer, ...sample([...new Set([answer + row, answer - row, answer + 1, answer - 1, answer + 2, answer - 2, answer + 10])].filter(n => n > 0), 3)].sort((x, y) => x - y);
+      let tries = 0;
+      app.innerHTML = `<p class="progress">${row} 的乘法 第 ${asked + 1} 题　连续答对 ${'⭐'.repeat(streak)}${'☆'.repeat(TIMES_STREAK - streak)}</p>
+        <p class="equation" id="eq">${i} × ${row} = ?</p>
+        <div class="options nums">${options.map(n => `<button>${n}</button>`).join('')}</div>
+        <p class="msg" id="msg"></p>
+        <p><button id="back">返回口诀</button></p><p class="progress" id="speechNote"></p>`;
+      const msg = document.getElementById('msg'), buttons = app.querySelectorAll('.options button');
+      document.getElementById('back').onclick = () => { readRow = 0; draw(); };
+      buttons.forEach(b => b.onclick = () => {
+        if (+b.textContent !== answer) {
+          tries++; b.disabled = true; b.classList.add('nope');
+          msg.textContent = `想一想口诀：${v}`;
+          speak(v, 'zh-CN');
+          return;
+        }
+        buttons.forEach(x => x.disabled = true);
+        b.classList.add('found');
+        document.getElementById('eq').textContent = `${i} × ${row} = ${answer}`;
+        msg.textContent = `算对了！${v}`;
+        beep(660);
+        asked++; streak = tries ? 0 : streak + 1;
+        later(() => whenQuiet(next), 1400);
+      });
+    })();
+  }
+  function draw() {
     run++; stopSpeech();
     app.innerHTML = `<p class="hint">✖️ 乘法口诀：选一个数字，听一听，跟着读</p>
       <div class="rows">${[1, 2, 3, 4, 5, 6, 7, 8, 9].map(n => `<button data-n="${n}"${n === row ? ' class="on"' : ''}>${n}</button>`).join('')}</div>
-      <div class="controls"><button class="primary" id="readAll">🔊 朗读</button><button class="primary" id="follow">🎤 跟读</button><button id="stop">⏹ 停止</button></div>
+      <div class="controls"><button class="primary" id="readAll">🔊 朗读</button><button class="primary" id="follow">🎤 跟读</button><button id="stop">⏹ 停止</button><button class="primary" id="quiz">✏️ 算一算</button></div>
+      <p class="progress" id="quizNote"></p>
       <p class="msg" id="msg">点一句口诀，可以单独听</p>
       <div class="verses">${Array.from({ length: row }, (_, k) => `<button data-i="${k + 1}">${verse(k + 1, row)}<small>${k + 1} × ${row} = ${(k + 1) * row}</small></button>`).join('')}</div>
       <p class="progress" id="speechNote"></p>`;
     const msg = document.getElementById('msg');
     const tiles = [...app.querySelectorAll('.verses button')];
     const mark = i => tiles.forEach(t => t.classList.toggle('now', +t.dataset.i === i));
+    const quizBtn = document.getElementById('quiz');
+    const paintQuiz = () => {
+      const ok = readRow === row;
+      quizBtn.disabled = !ok; quizBtn.classList.toggle('wait', !ok);
+      document.getElementById('quizNote').textContent = ok ? `听完了！点"算一算"，连续算对 ${TIMES_STREAK} 题，赢一张昆虫卡片。` : `先把 ${row} 的口诀完整听一遍（朗读或跟读），就可以算一算，赢昆虫卡片。`;
+    };
+    quizBtn.onclick = quiz;
+    paintQuiz();
     function play(follow) {
       const my = ++run;
       let i = 1;
       (function step() {
         if (my !== run) return;
-        if (i > row) { mark(0); msg.textContent = follow ? '跟读完成，真棒！' : '读完了！'; return; }
+        if (i > row) { mark(0); msg.textContent = follow ? '跟读完成，真棒！' : '读完了！'; readRow = row; paintQuiz(); return; }
         const v = verse(i, row);
         mark(i); msg.textContent = v;
         speak(v, 'zh-CN', () => {
@@ -878,7 +947,8 @@ function playTimes() {
     document.getElementById('readAll').onclick = () => play(false);
     document.getElementById('follow').onclick = () => play(true);
     document.getElementById('stop').onclick = () => { run++; stopSpeech(); mark(0); msg.textContent = '点一句口诀，可以单独听'; };
-  })();
+  }
+  draw();
 }
 
 function playGames() {
