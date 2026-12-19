@@ -83,6 +83,7 @@
   .tile.now, .card.now { background: #bfe5b3; }
   .card.sea { background: #e4f1fb; border-color: #1f6fb2; font-size: 17px; line-height: 1.6; }
   .card.sea .pic { display: block; }
+  .card.sea .art { display: block; width: 120px; height: 120px; margin: 0 auto 4px; }
   .chain { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 12px 0; font-size: min(30px, 7vw); }
   .chain b { min-width: 1.9em; padding: 6px 4px; border: 2px solid #3f7d4e; border-radius: 12px; background: #fff; }
   .chain b.q { border-style: dashed; color: #8a9; }
@@ -226,6 +227,7 @@
 <main id="app"></main>
 
 <script src="glyphs.js"></script>
+<script src="sea-art.js"></script>
 <script>
 const ANIMALS = [
   { id: 'bee', e: '🐝', name: '蜜蜂', eats: '花蜜和花粉', lives: '蜂巢', fact: '会用"跳舞"告诉同伴花在哪里。' },
@@ -607,7 +609,8 @@ function home() {
 
 // 单个字放在一句话的最开头时，有的设备会读不出来，所以前面加一句引导
 const hanziSpeech = zi => `这个字读：${zi}。${zi}，可以组成：${WORDS[zi].join('，')}`;
-const seaCardHtml = (k, tag = 'div') => `<${tag} class="card sea" data-sea="${k}"><span class="pic">${SEA[k].e}</span><h3>${SEA[k].name}</h3><p>${SEA[k].fact}</p></${tag}>`;
+const seaPic = s => SEA_ART[s.name] ? `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${s.name}"><circle cx="50" cy="50" r="49" fill="#0b2545"/>${SEA_ART[s.name]}</svg>` : s.e;
+const seaCardHtml = (k, tag = 'div') => `<${tag} class="card sea" data-sea="${k}"><span class="pic">${seaPic(SEA[k])}</span><h3>${SEA[k].name}</h3><p>${SEA[k].fact}</p></${tag}>`;
 function book() {
   reset();
   app.innerHTML = `<p class="hint">📖 我的图鉴（${state.cards.length} / ${ANIMALS.length}）</p>` +
