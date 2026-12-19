@@ -80,7 +80,13 @@
   .tile.known { border-color: #3f7d4e; }
   .tile small, .tile span { display: block; }
   .tile small { color: #567; }
-  .tile.now { background: #bfe5b3; }
+  .tile.now, .card.now { background: #bfe5b3; }
+  .card.sea { background: #e4f1fb; border-color: #1f6fb2; font-size: 17px; line-height: 1.6; }
+  .card.sea .pic { display: block; }
+  .chain { display: flex; justify-content: center; align-items: center; gap: 6px; margin: 12px 0; font-size: min(30px, 7vw); }
+  .chain b { min-width: 1.9em; padding: 6px 4px; border: 2px solid #3f7d4e; border-radius: 12px; background: #fff; }
+  .chain b.q { border-style: dashed; color: #8a9; }
+  .chain i { font-style: normal; color: #567; font-size: 0.8em; }
   .tiles > p { grid-column: 1 / -1; margin: 0; }
   .scene {
     max-width: 520px; min-height: 2.8em; margin: 12px auto; padding: 12px; border-radius: 20px;
@@ -252,7 +258,108 @@ const FRUITS = `apple 苹果 apple|green-apple 青苹果 green apple|apricot 杏
 |strawberry 草莓 strawberry|tamarillo 树番茄 tamarillo|tangelo 橘柚 tangelo|cherry-tomato 圣女果 cherry tomato
 |watermelon 西瓜 watermelon`.split('|').map(s => { const [id, zh, ...en] = s.trim().split(' '); return { id, zh, en: en.join(' ') }; });
 const FRUIT_QUIZ = 8;
-const MATH_QUIZ = 8;
+const MATH_STREAK = 5, MATH_MAX2 = 12, MATH_MAX3 = 10;
+// 隐藏图鉴：深海生物。每行：图标 名字|一句话介绍
+const SEA = `🐟 鮟鱇鱼|头上有一根会发光的"钓鱼竿"，用来引诱猎物。
+🐟 角鮟鱇|雄鱼很小，会咬住雌鱼，一辈子不松口。
+🐟 足球鱼|一种圆滚滚的鮟鱇鱼，样子像一个足球。
+🐟 蝰鱼|牙齿又长又尖，嘴巴合上时牙齿还露在外面。
+🐟 尖牙鱼|个子不大，牙齿却特别长。
+🐟 管眼鱼|头是透明的，能看到里面绿色的眼睛。
+🐟 水滴鱼|身体像果冻一样软，这样能轻松浮在深海里。
+🐟 吞噬鳗|嘴巴大得像一个口袋。
+🐟 皇带鱼|身体像一条长带子，是最长的硬骨鱼，能长到 8 米左右。
+🐟 腔棘鱼|被叫作"活化石"，人们曾经以为它早就灭绝了。
+🐟 灯笼鱼|身上有一排排发光点，晚上会游到浅一些的地方找吃的。
+🐟 斧头鱼|身体扁扁的像一把小斧头，肚子会发光。
+🐟 三脚架鱼|用三根长长的鳍"站"在海底等食物。
+🐟 黑叉齿鱼|胃能撑得很大，可以吞下比自己还大的鱼。
+🐟 黑巨口鱼|下巴上有一根会发光的须。
+🐟 柔骨鱼|能发出红光，别的深海动物大多看不见这种光。
+🐟 深海狮子鱼|生活在 8000 米左右的海沟里，是住得最深的鱼之一。
+🐟 长尾鳕|头大大的，尾巴又细又长，是深海海底常见的鱼。
+🐟 月鱼|身体圆圆的，是人们发现的第一种全身温血的鱼。
+🐟 望远镜鱼|眼睛像两个向前看的望远镜。
+🐟 深海狗母鱼|嘴里长满尖牙，是深海海底的捕食者。
+🐟 线鳗|嘴像鸟的长喙，身体细得像一根线。
+🐟 盲鳗|遇到危险会放出大量黏液。
+🐟 银鲛|又叫"鬼鲨"，是鲨鱼的远亲。
+🐟 帆蜥鱼|背上有像船帆一样的大鳍，嘴里有长牙。
+🐟 圆罩鱼|个子很小，数量却多得惊人，可能是数量最多的脊椎动物。
+🐟 南极犬牙鱼|生活在寒冷的深海里，能活几十年。
+🐟 橙棘鲷|长得很慢，能活 100 多岁。
+🐟 深海鳐鱼|有的会把卵产在海底热泉附近，让卵暖和一些。
+🦈 哥布林鲨|捕食时，嘴巴能突然向前弹出去。
+🦈 皱鳃鲨|身体像鳗鱼，嘴里有大约 300 颗牙齿。
+🦈 格陵兰鲨|能活几百年，是寿命最长的脊椎动物。
+🦈 六鳃鲨|大多数鲨鱼有 5 对鳃裂，它有 6 对。
+🦈 巨口鲨|张着大嘴滤食小虾，非常少见。
+🦈 雪茄达摩鲨|会在大鱼身上咬下一块圆圆的肉。
+🦈 灯笼鲨|肚子会发光，有的种类只有手掌那么长。
+🐋 抹香鲸|能潜到 2000 米深的地方去抓大乌贼。
+🐋 柯氏喙鲸|是潜水最深的哺乳动物，能潜到将近 3000 米。
+🐋 独角鲸|能潜到 1500 米深，长长的"角"其实是一颗牙齿。
+🦭 象海豹|能潜到 1000 多米深的地方找食物。
+🐢 棱皮龟|是最大的海龟，能潜到 1000 多米深。
+🐧 帝企鹅|是潜水最深的鸟，能潜到 500 多米。
+🦑 大王乌贼|眼睛有餐盘那么大。
+🦑 大王酸浆鱿|是最重的无脊椎动物。
+🦑 幽灵蛸|又叫"吸血鬼乌贼"，其实不吸血，吃的是上面飘下来的碎屑。
+🦑 萤火鱿|全身能发出蓝色的光。
+🦑 玻璃乌贼|身体几乎是透明的。
+🦑 草莓鱿鱼|两只眼睛一大一小。
+🦑 大鳍鱿鱼|腕又细又长，可以有好几米。
+🦑 旋壳乌贼|身体里藏着一个小小的螺旋形的壳。
+🦑 美洲大赤鱿|身体能很快地在红色和白色之间变来变去。
+🐙 小飞象章鱼|用头上像耳朵一样的鳍游泳。
+🐙 望远镜章鱼|身体透明，眼睛长在两根小管子上。
+🐙 玻璃章鱼|身体几乎完全透明。
+🐙 七腕章鱼|是最大的章鱼之一。雄章鱼有一条腕藏了起来，看上去只有七条。
+🐚 鹦鹉螺|有漂亮的螺旋形外壳，几亿年来样子变化不大。
+🪼 冥河水母|有四条像飘带一样的长口腕，可以长到 10 米。
+🪼 礁环冠水母|被攻击时会一圈一圈地闪光，像警报灯。
+🪼 深海栉水母|身上有一排排像梳子的纤毛，划水时会闪出彩虹一样的光。
+🪼 管水母|是很多小个体连成的一长串，有的比蓝鲸还长。
+🪼 头盔水母|很怕光，白天躲在深海里。
+🪼 深红水母|全身红色。在深海里，红色几乎看不见。
+🦐 大王具足虫|像放大了很多倍的西瓜虫，可以很久不吃东西。
+🦐 海沟端足虫|生活在最深的海沟里。
+🦐 深海发光虾|会喷出发光的液体来迷惑敌人。
+🦐 热泉盲虾|生活在海底热泉旁，靠背上特别的器官感觉微弱的光。
+🦐 巨型介形虫|像一颗橙色的小珠子，有一对像镜子的大眼睛。
+🦐 巧戎|会把樽海鞘掏空，住在这个透明的"桶"里。
+🦀 雪人蟹|钳子上长满了像毛一样的刚毛。
+🦀 霍夫蟹|胸口长着毛，住在南极附近的海底热泉旁。
+🦀 甘氏巨螯蟹|腿张开将近 4 米，是腿最长的螃蟹。
+🦀 帝王蟹|生活在寒冷的深水里，腿上长满了刺。
+🦞 铠甲虾|样子像龙虾，其实和寄居蟹是近亲。
+🦞 盲龙虾|生活在深海海底，眼睛已经退化了。
+🕷️ 深海海蜘蛛|腿又细又长，张开能有餐盘那么大。
+🪱 巨型管虫|生活在海底热泉旁，没有嘴，靠身体里的细菌提供营养。
+🪱 食骨蠕虫|专门吃沉到海底的鲸鱼骨头。
+🪱 庞贝虫|住在热泉的"烟囱"上，是最耐热的动物之一。
+🪱 绿色炸弹虫|遇到危险会丢出发绿光的小"炸弹"。
+🌊 海猪|是一种粉色的深海海参，用管足在海底走路。
+🌊 游泳海参|会游泳的深海海参，身体半透明。
+🌊 柔海胆|大多数海胆的壳是硬的，它的壳是软的。
+⭐ 项链海星|把很多条腕举在水里捞食物。
+⭐ 筐蛇尾|腕分了很多叉，像一团树枝。
+⭐ 深海蛇尾|腕又细又长，遇到危险可以断掉腕逃跑。
+🌸 海百合|样子像一朵花，其实是动物，是海星的亲戚。
+🌸 捕蝇草海葵|样子像捕蝇草，等小动物自己碰上来。
+🪸 冷水珊瑚|不需要阳光，有的已经活了几千年。
+🪸 竹珊瑚|骨架一节一节的，像竹子。
+🌿 海笔|样子像一支羽毛笔，有的被碰到会发光。
+🌊 偕老同穴|是一种玻璃海绵，骨架像玻璃丝编的篮子，常有一对小虾住在里面。
+🌊 竖琴海绵|样子像一把竖琴，是会抓小虾吃的海绵。
+🐚 深海贻贝|生活在冷泉和热泉旁，靠鳃里的细菌获得营养。
+🐌 鳞角腹足蜗牛|住在热泉旁，脚上的鳞片里含有铁。
+🌊 巨型阿米巴|只有一个细胞，却能长到拳头那么大。
+🌊 樽海鞘|身体透明，像一个小桶，常常连成长长的一串。
+🌊 火体虫|是许多小个体组成的一根会发光的长管。
+🌊 巨型住囊虫|会用黏液造一个大"房子"来过滤食物。
+🌊 海天使|是一种没有壳、会游泳的小海螺，像扇着两只翅膀。
+🌊 捕食性海鞘|张着像大嘴一样的罩子，等小动物游进来。`.split('\n').map(s => { const [head, fact] = s.split('|'), k = head.indexOf(' '); return { e: head.slice(0, k), name: head.slice(k + 1), fact }; });
 const DAILY_ROUNDS = 3;
 const HANZI = `日 圆圆的太阳|月 弯弯的月牙|山 连在一起的三座山峰|水 弯弯曲曲流动的河水|火 向上跳动的火苗|木 一棵树，上面是树枝，下面是树根
 |人 侧着身子站立的人|口 张开的嘴巴|目 一只横着的眼睛|耳 一只耳朵|心 心脏的样子|牛 牛的头，两只角向上弯|羊 羊的头，两只角向下弯
@@ -326,7 +433,7 @@ const today = () => new Date().toLocaleDateString('sv');
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 const sample = (a, n) => shuffle(a).slice(0, n);
 
-let state = { cards: [], fruits: [], hanzi: [], log: {}, sound: true, last: {} };
+let state = { cards: [], fruits: [], hanzi: [], sea: [], log: {}, sound: true, last: {} };
 const MAX_STREAK = 2;
 let currentGame = null;
 const isLocked = id => state.last.id === id && state.last.n >= MAX_STREAK && state.last.day === today();
@@ -463,7 +570,7 @@ function home() {
       <button data-go="hanzi"><span class="big">🐢</span>甲骨文<small>猜猜古人画的是哪个字</small></button>
       <button data-go="times"><span class="big">✖️</span>乘法口诀<small>听一听，跟着读</small></button>
       <button data-go="games"><span class="big">🎮</span>小游戏<small>五子棋、小蜜蜂、躲子弹、围棋、数独、斗兽棋</small></button>
-      <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}</small></button>
+      <button data-go="book"><span class="big">📖</span>我的图鉴<small>动物 ${state.cards.length} / ${ANIMALS.length}，水果 ${state.fruits.length} / ${FRUITS.length}，汉字 ${state.hanzi.length} / ${HANZI.length}${state.sea.length ? `，深海 ${state.sea.length} / ${SEA.length}` : ''}</small></button>
     </div>
     <details><summary>给家长的说明</summary>
       <p>每轮约 2–3 分钟，建议每天 ${DAILY_ROUNDS} 轮。点错不扣分、不计时，每完成一轮就解锁一张卡片，奖励的是"做完"，不是"做对"。</p>
@@ -476,7 +583,7 @@ function home() {
       <p>找一找做完 5 片草地后会出现隐藏关卡（共 5 关，从 3×3 到 4×4）：先读出要找的动物，看 3 秒后全部盖住，凭记忆点出目标动物，选错一次挑战就结束。不管闯到第几关，这一轮都算完成并解锁卡片。</p>
       <p>找一找练选择性注意，拍一拍练冲动控制，记一记练工作记忆。解锁的卡片可以抄到纸质分类卡上，周日小讲座时用。</p>
       <p>认水果每轮 ${FRUIT_QUIZ} 题，优先出还没认识的水果；第一次就选对才算"认识"。打开声音后，选对时会读出英语单词。</p>
-      <p>算一算每轮 ${MATH_QUIZ} 题，是 10 以内的加减法。每道题都配有可以数的小动物，算不出来就让他数一数。</p>
+      <p>算一算是 10 以内的加减法。先做两个数的题（配有可以数的小动物），连续 ${MATH_STREAK} 题一次就算对，就升级到三个数的运算：先带着分两步做一道示范题，再自己做。三个数的题连续 ${MATH_STREAK} 题一次算对，就解锁一张隐藏的深海生物卡片（共 ${SEA.length} 张，解锁第一张后才会出现在图鉴里）。两个数最多做 ${MATH_MAX2} 题、三个数最多做 ${MATH_MAX3} 题，没达到也算完成一轮。</p>
       <p>甲骨文每轮 ${HANZI_QUIZ} 个字，共 ${HANZI.length} 个字，从简单的象形字开始，认识了再出后面的字。打开声音后，选错时会把正确的字读两遍作为提示；选对后会显示并读出 3 个用这个字组成的词语。先看甲骨文猜字，选对后展示"甲骨文 → 小篆 → 今天"的演变。字形说明是给孩子的简化讲法，个别字的本义学界有不同看法。</p>
       <p>甲骨文字形来自 Oracular 鏡原甲骨文字体（Peichao Qin），小篆字形来自开元小篆与全字库说文解字，均有开放授权，详见
         <a href="https://github.com/ToniZhang77/oliver-bio-game/blob/main/CREDITS.md">CREDITS.md</a>。</p>
@@ -500,6 +607,7 @@ function home() {
 
 // 单个字放在一句话的最开头时，有的设备会读不出来，所以前面加一句引导
 const hanziSpeech = zi => `这个字读：${zi}。${zi}，可以组成：${WORDS[zi].join('，')}`;
+const seaCardHtml = (k, tag = 'div') => `<${tag} class="card sea" data-sea="${k}"><span class="pic">${SEA[k].e}</span><h3>${SEA[k].name}</h3><p>${SEA[k].fact}</p></${tag}>`;
 function book() {
   reset();
   app.innerHTML = `<p class="hint">📖 我的图鉴（${state.cards.length} / ${ANIMALS.length}）</p>` +
@@ -513,9 +621,16 @@ function book() {
     `<p class="progress">点一张卡片，可以听它的读音和词语</p>` +
     HANZI.map((h, k) => { const known = state.hanzi.includes(h.zi); return `<button class="tile${known ? ' known' : ''}" data-hanzi="${k}">
       <span class="mini">${glyphSvg(h.zi, 0)}</span><span>${known ? h.zi : '？'}</span></button>`; }).join('') + '</div>' +
+    (state.sea.length ? `<p class="hint">🌊 深海图鉴（${state.sea.length} / ${SEA.length}）</p>
+      <p class="progress">点一张卡片，可以听它的介绍。还有 ${SEA.length - state.sea.length} 种深海生物等你发现。</p>` +
+      state.sea.map(k => seaCardHtml(k, 'button')).join('') : '') +
     '<p class="progress" id="speechNote"></p>';
   // 还没认识的卡片不读出答案：水果只读中文名，汉字只提醒去猜
-  const tiles = [...app.querySelectorAll('.tile')];
+  const tiles = [...app.querySelectorAll('.tile, [data-sea]')];
+  app.querySelectorAll('[data-sea]').forEach(t => t.onclick = () => {
+    const s = SEA[t.dataset.sea], my = mark(t);
+    speak(`${s.name}。${s.fact.replace(/"/g, '')}`, 'zh-CN', done(t, my));
+  });
   // 换了一张卡片后，上一张卡片没读完的部分不再接着读
   let turn = 0;
   const mark = t => { tiles.forEach(x => x.classList.toggle('now', x === t)); return ++turn; };
@@ -613,24 +728,19 @@ function playFruit() {
 function playMath() {
   reset();
   const rand = (lo, hi) => lo + Math.floor(Math.random() * (hi - lo + 1));
-  let i = 0, firstTry = 0;
-  (function next() {
-    if (i === MATH_QUIZ) return finish(`你算了 ${MATH_QUIZ} 道题，其中 ${firstTry} 道一次就算对了。`);
-    const animal = sample(ANIMALS, 1)[0], add = Math.random() < 0.5;
-    const a = add ? rand(1, 9) : rand(2, 10), b = add ? rand(1, 10 - a) : rand(1, a);
-    const answer = add ? a + b : a - b;
+  const sign = add => add ? '+' : '−';
+  const stars = n => '⭐'.repeat(n) + '☆'.repeat(MATH_STREAK - n);
+  let asked = 0, firstTry = 0, streak = 0, asked3 = 0, streak3 = 0;
+  const summary = () => `你算了 ${asked + asked3} 道题，其中 ${firstTry} 道一次就算对了。`;
+
+  // 出一道选择题；答对后调用 done(是否一次就对)
+  function ask({ progress, story, body, eq, answer, wrong, onWrong }, done) {
     const options = [answer, ...shuffle([...Array(11).keys()].filter(n => n !== answer))
       .sort((x, y) => Math.abs(x - answer) - Math.abs(y - answer)).slice(0, 3)].sort((x, y) => x - y);
-    const pics = (n, cls) => Array.from({ length: n }, (_, k) =>
-      `<span class="${cls}" style="animation-delay: ${0.5 + k * 0.15}s">${animal.e}</span>`).join('');
-    const story = add
-      ? `草地上有 ${a} 只${animal.name}，又来了 ${b} 只。现在一共有几只？`
-      : `草地上有 ${a} 只${animal.name}，走了 ${b} 只。还剩几只？`;
     let tries = 0;
-    app.innerHTML = `<p class="progress">第 ${i + 1} / ${MATH_QUIZ} 题</p>
-      <p class="hint">${story}</p>
-      <div class="scene">${add ? pics(a, '') + pics(b, 'in') : pics(a - b, '') + pics(b, 'out')}</div>
-      <p class="equation" id="eq">${a} ${add ? '+' : '−'} ${b} = ?</p>
+    app.innerHTML = `<p class="progress">${progress}</p>
+      <p class="hint">${story}</p>${body}
+      <p class="equation" id="eq">${eq} = ?</p>
       <div class="options nums">${options.map(n => `<button>${n}</button>`).join('')}</div>
       <p class="msg" id="msg"></p>`;
     const msg = document.getElementById('msg');
@@ -638,18 +748,88 @@ function playMath() {
     buttons.forEach(b2 => b2.onclick = () => {
       if (+b2.textContent !== answer) {
         tries++; b2.disabled = true; b2.classList.add('nope');
-        msg.textContent = '再数一数小动物。';
+        msg.textContent = wrong;
+        if (onWrong) onWrong();
         return;
       }
       buttons.forEach(x => x.disabled = true);
       b2.classList.add('found');
-      document.getElementById('eq').textContent = `${a} ${add ? '+' : '−'} ${b} = ${answer}`;
+      document.getElementById('eq').textContent = `${eq} = ${answer}`;
       msg.textContent = '算对了！';
       beep(660);
-      if (tries === 0) firstTry++;
-      i++; later(next, 1500);
+      later(() => done(tries === 0), 1500);
     });
-  })();
+  }
+
+  function two() {
+    if (streak === MATH_STREAK) return levelUp();
+    if (asked === MATH_MAX2) return finish(summary() + `<br>连续 ${MATH_STREAK} 题一次算对，就能挑战三个数的运算。`);
+    const animal = sample(ANIMALS, 1)[0], add = Math.random() < 0.5;
+    const a = add ? rand(1, 9) : rand(2, 10), b = add ? rand(1, 10 - a) : rand(1, a);
+    const pics = (n, cls) => Array.from({ length: n }, (_, k) =>
+      `<span class="${cls}" style="animation-delay: ${0.5 + k * 0.15}s">${animal.e}</span>`).join('');
+    ask({
+      progress: `第 ${asked + 1} 题　连续答对 ${stars(streak)}`,
+      story: add ? `草地上有 ${a} 只${animal.name}，又来了 ${b} 只。现在一共有几只？` : `草地上有 ${a} 只${animal.name}，走了 ${b} 只。还剩几只？`,
+      body: `<div class="scene">${add ? pics(a, '') + pics(b, 'in') : pics(a - b, '') + pics(b, 'out')}</div>`,
+      eq: `${a} ${sign(add)} ${b}`, answer: add ? a + b : a - b, wrong: '再数一数小动物。',
+    }, first => { asked++; if (first) { firstTry++; streak++; } else streak = 0; two(); });
+  }
+
+  function levelUp() {
+    reset();
+    beep(880);
+    app.innerHTML = `<p class="hint">🚀 连续答对 ${MATH_STREAK} 题，升级了！</p>
+      <p class="msg">现在来算三个数。方法是：<b>从左往右，一步一步算</b>。<br>先算前两个数，得到一个新的数；再用这个新的数和第三个数算。</p>
+      <div class="chain"><b>3</b><i>+ 2 ➜</i><b>5</b><i>− 1 ➜</i><b>4</b></div>
+      <p class="equation">3 + 2 − 1 = 4</p>
+      <p><button class="primary" id="start">我来试试</button></p>`;
+    document.getElementById('start').onclick = () => teach(make3());
+  }
+  function make3() {
+    for (;;) {
+      const a = rand(1, 9), b = rand(1, 9), c = rand(1, 9), p = Math.random() < 0.5, q = Math.random() < 0.5;
+      const m = p ? a + b : a - b, r = q ? m + c : m - c;
+      if (m >= 0 && m <= 10 && r >= 0 && r <= 10) return { a, b, c, p, q, m, r, animal: sample(ANIMALS, 1)[0] };
+    }
+  }
+  const eq3 = t => `${t.a} ${sign(t.p)} ${t.b} ${sign(t.q)} ${t.c}`;
+  const story3 = t => `草地上有 ${t.a} 只${t.animal.name}，${t.p ? '又来了' : '走了'} ${t.b} 只，后来${t.q ? '又来了' : '又走了'} ${t.c} 只。现在有几只？`;
+  const chain = (t, mid) => `<div class="chain"><b>${t.a}</b><i>${sign(t.p)} ${t.b} ➜</i><b id="mid"${mid ? '' : ' class="q"'}>${mid ? t.m : '？'}</b><i>${sign(t.q)} ${t.c} ➜</i><b class="q">？</b></div>`;
+  // 示范题：分两步做，不算进连续答对
+  function teach(t) {
+    ask({
+      progress: '示范题 第一步', story: `${story3(t)}<br>第一步：先算前两个数。`, body: chain(t, false),
+      eq: `${t.a} ${sign(t.p)} ${t.b}`, answer: t.m, wrong: '只看前两个数，再算一次。',
+    }, () => ask({
+      progress: '示范题 第二步', story: `第二步：用刚才算出来的 ${t.m}，再算第三个数。`, body: chain(t, true),
+      eq: `${t.m} ${sign(t.q)} ${t.c}`, answer: t.r, wrong: `用 ${t.m} 和 ${t.c} 来算。`,
+    }, () => {
+      reset();
+      app.innerHTML = `<p class="hint">你学会了！</p><p class="equation">${eq3(t)} = ${t.r}</p>
+        <p class="msg">接下来自己算。连续 ${MATH_STREAK} 题一次算对，会有隐藏的奖励。</p>
+        <p><button class="primary" id="start">开始</button></p>`;
+      document.getElementById('start').onclick = three;
+    }));
+  }
+  function three() {
+    if (streak3 === MATH_STREAK) return reward();
+    if (asked3 === MATH_MAX3) return finish(summary() + `<br>三个数的运算再练一练，连续 ${MATH_STREAK} 题一次算对就有隐藏奖励。`);
+    const t = make3();
+    ask({
+      progress: `三个数 第 ${asked3 + 1} 题　连续答对 ${stars(streak3)}`, story: story3(t), body: chain(t, false),
+      eq: eq3(t), answer: t.r, wrong: `一步一步算：先算 ${t.a} ${sign(t.p)} ${t.b} = ${t.m}，再算 ${t.m} ${sign(t.q)} ${t.c}。`,
+      onWrong: () => { const mid = document.getElementById('mid'); mid.textContent = t.m; mid.classList.remove('q'); },
+    }, first => { asked3++; if (first) { firstTry++; streak3++; } else streak3 = 0; three(); });
+  }
+  function reward() {
+    const left = SEA.map((_, k) => k).filter(k => !state.sea.includes(k));
+    if (!left.length) return finish(summary(), '<p class="hint">🌊 你已经集齐了全部深海生物，太了不起了！</p>');
+    const k = sample(left, 1)[0];
+    state.sea.push(k);
+    finish(summary(), `<p class="hint">🌊 三个数的运算连续答对 ${MATH_STREAK} 题！你发现了一种隐藏的深海生物（${state.sea.length} / ${SEA.length}）：</p>${seaCardHtml(k)}`);
+  }
+  two();
 }
 
 function playTimes() {
@@ -1702,7 +1882,7 @@ function playGomoku() {
   start();
 }
 
-function finish(summary) {
+function finish(summary, bonus = '') {
   reset();
   state.log[today()] = (state.log[today()] || 0) + 1;
   const same = state.last.id === currentGame && state.last.day === today();
@@ -1717,7 +1897,7 @@ function finish(summary) {
   }
   save();
   beep(880);
-  app.innerHTML = `<p class="hint">🎉 观察完成！${summary}</p>${reward}
+  app.innerHTML = `<p class="hint">🎉 观察完成！${summary}</p>${bonus}${reward}
     <p><button class="primary" id="back">回营地</button></p>`;
   document.getElementById('back').onclick = home;
 }
