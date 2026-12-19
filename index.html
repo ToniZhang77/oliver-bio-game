@@ -585,7 +585,7 @@ function home() {
       <p>找一找做完 5 片草地后会出现隐藏关卡（共 5 关，从 3×3 到 4×4）：先读出要找的动物，看 3 秒后全部盖住，凭记忆点出目标动物，选错一次挑战就结束。不管闯到第几关，这一轮都算完成并解锁卡片。</p>
       <p>找一找练选择性注意，拍一拍练冲动控制，记一记练工作记忆。解锁的卡片可以抄到纸质分类卡上，周日小讲座时用。</p>
       <p>认水果每轮 ${FRUIT_QUIZ} 题，优先出还没认识的水果；第一次就选对才算"认识"。打开声音后，选对时会读出英语单词。</p>
-      <p>算一算是 10 以内的加减法。先做两个数的题（配有可以数的小动物），连续 ${MATH_STREAK} 题一次就算对，就升级到三个数的运算：先带着分两步做一道示范题，再自己做。三个数的题连续 ${MATH_STREAK} 题一次算对，就解锁一张隐藏的深海生物卡片（共 ${SEA.length} 张，解锁第一张后才会出现在图鉴里）。两个数最多做 ${MATH_MAX2} 题、三个数最多做 ${MATH_MAX3} 题，没达到也算完成一轮。</p>
+      <p>算一算是 10 以内的加减法。先做两个数的题（配有可以数的小动物），连续 ${MATH_STREAK} 题一次就算对，就升级到三个数的运算：先带着分两步做一道示范题，再自己做。三个数的题连续 ${MATH_STREAK} 题一次算对，就解锁一张隐藏的深海生物卡片（共 ${SEA.length} 张，每张有手绘的图和一句特点介绍，解锁第一张后才会出现在图鉴里）。两个数最多做 ${MATH_MAX2} 题、三个数最多做 ${MATH_MAX3} 题，没达到也算完成一轮。</p>
       <p>甲骨文每轮 ${HANZI_QUIZ} 个字，共 ${HANZI.length} 个字，从简单的象形字开始，认识了再出后面的字。打开声音后，选错时会把正确的字读两遍作为提示；选对后会显示并读出 3 个用这个字组成的词语。先看甲骨文猜字，选对后展示"甲骨文 → 小篆 → 今天"的演变。字形说明是给孩子的简化讲法，个别字的本义学界有不同看法。</p>
       <p>甲骨文字形来自 Oracular 鏡原甲骨文字体（Peichao Qin），小篆字形来自开元小篆与全字库说文解字，均有开放授权，详见
         <a href="https://github.com/ToniZhang77/oliver-bio-game/blob/main/CREDITS.md">CREDITS.md</a>。</p>
@@ -609,7 +609,7 @@ function home() {
 
 // 单个字放在一句话的最开头时，有的设备会读不出来，所以前面加一句引导
 const hanziSpeech = zi => `这个字读：${zi}。${zi}，可以组成：${WORDS[zi].join('，')}`;
-const seaPic = s => SEA_ART[s.name] ? `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${s.name}"><circle cx="50" cy="50" r="49" fill="#0b2545"/>${SEA_ART[s.name]}</svg>` : s.e;
+const seaPic = s => SEA_ART[s.name] ? `<svg class="art" viewBox="0 0 100 100" role="img" aria-label="${s.name}"><defs><clipPath id="seaClip"><circle cx="50" cy="50" r="49"/></clipPath></defs><g clip-path="url(#seaClip)"><circle cx="50" cy="50" r="49" fill="#0b2545"/>${SEA_ART[s.name]}</g></svg>` : s.e;
 const seaCardHtml = (k, tag = 'div') => `<${tag} class="card sea" data-sea="${k}"><span class="pic">${seaPic(SEA[k])}</span><h3>${SEA[k].name}</h3><p>${SEA[k].fact}</p></${tag}>`;
 function book() {
   reset();
