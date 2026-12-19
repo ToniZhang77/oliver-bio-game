@@ -262,7 +262,7 @@ const FRUITS = `apple 苹果 apple|green-apple 青苹果 green apple|apricot 杏
 |strawberry 草莓 strawberry|tamarillo 树番茄 tamarillo|tangelo 橘柚 tangelo|cherry-tomato 圣女果 cherry tomato
 |watermelon 西瓜 watermelon`.split('|').map(s => { const [id, zh, ...en] = s.trim().split(' '); return { id, zh, en: en.join(' ') }; });
 const FRUIT_QUIZ = 8;
-const MATH_STREAK = 5, MATH_MAX2 = 12, MATH_MAX3 = 10;
+const MATH_STREAK = 3, MATH_MAX2 = 12, MATH_MAX3 = 10, SEA_HALF = 50;
 // 隐藏图鉴：深海生物。每行：图标 名字|一句话介绍
 const SEA = `🐟 鮟鱇鱼|头上有一根会发光的"钓鱼竿"，用来引诱猎物。
 🐟 角鮟鱇|雄鱼很小，会咬住雌鱼，一辈子不松口。
@@ -587,7 +587,7 @@ function home() {
       <p>找一找做完 5 片草地后会出现隐藏关卡（共 5 关，从 3×3 到 4×4）：先读出要找的动物，看 3 秒后全部盖住，凭记忆点出目标动物，选错一次挑战就结束。不管闯到第几关，这一轮都算完成并解锁卡片。</p>
       <p>找一找练选择性注意，拍一拍练冲动控制，记一记练工作记忆。解锁的卡片可以抄到纸质分类卡上，周日小讲座时用。</p>
       <p>认水果每轮 ${FRUIT_QUIZ} 题，优先出还没认识的水果；第一次就选对才算"认识"。打开声音后，选对时会读出英语单词。</p>
-      <p>算一算是 10 以内的加减法。先做两个数的题（配有可以数的小动物），连续 ${MATH_STREAK} 题一次就算对，就升级到三个数的运算：先带着分两步做一道示范题，再自己做。三个数的题连续 ${MATH_STREAK} 题一次算对，就解锁一张隐藏的深海生物卡片（共 ${SEA.length} 张，每张有手绘的图和一句特点介绍；图鉴里没赢得的卡片只显示图，不显示名字和介绍）。两个数最多做 ${MATH_MAX2} 题、三个数最多做 ${MATH_MAX3} 题，没达到也算完成一轮。</p>
+      <p>算一算是 10 以内的加减法。先做两个数的题（配有可以数的小动物），连续 ${MATH_STREAK} 题一次就算对，就从前 ${SEA_HALF} 种深海生物里随机赢得一张卡片，并升级到三个数的运算：先带着分两步做一道示范题，再自己做。三个数的题连续 ${MATH_STREAK} 题一次算对，再从后 ${SEA.length - SEA_HALF} 种里随机赢得一张。抽到的可能是已经有的卡片。深海卡片共 ${SEA.length} 张，每张有手绘的图和一句特点介绍；图鉴里没赢得的卡片只显示图，不显示名字和介绍。两个数最多做 ${MATH_MAX2} 题、三个数最多做 ${MATH_MAX3} 题，没达到也算完成一轮。</p>
       <p>甲骨文每轮 ${HANZI_QUIZ} 个字，共 ${HANZI.length} 个字，从简单的象形字开始，认识了再出后面的字。打开声音后，选错时会把正确的字读两遍作为提示；选对后会显示并读出 3 个用这个字组成的词语。先看甲骨文猜字，选对后展示"甲骨文 → 小篆 → 今天"的演变。字形说明是给孩子的简化讲法，个别字的本义学界有不同看法。</p>
       <p>甲骨文字形来自 Oracular 鏡原甲骨文字体（Peichao Qin），小篆字形来自开元小篆与全字库说文解字，均有开放授权，详见
         <a href="https://github.com/ToniZhang77/oliver-bio-game/blob/main/CREDITS.md">CREDITS.md</a>。</p>
@@ -627,7 +627,7 @@ function book() {
     HANZI.map((h, k) => { const known = state.hanzi.includes(h.zi); return `<button class="tile${known ? ' known' : ''}" data-hanzi="${k}">
       <span class="mini">${glyphSvg(h.zi, 0)}</span><span>${known ? h.zi : '？'}</span></button>`; }).join('') + '</div>' +
     `<p class="hint">🌊 深海图鉴（${state.sea.length} / ${SEA.length}）</p>
-      <p class="progress">在"算一算"里，三个数的运算连续答对 ${MATH_STREAK} 题，就能认识一种深海生物。点认识了的卡片，可以听它的介绍。</p>` +
+      <p class="progress">在"算一算"里连续答对 ${MATH_STREAK} 题，就能赢得一张：两个数的运算赢前 ${SEA_HALF} 种，三个数的运算赢后 ${SEA.length - SEA_HALF} 种。点认识了的卡片，可以听它的介绍。</p>` +
       SEA.map((s, k) => state.sea.includes(k) ? seaCardHtml(k, 'button')
         : `<button class="card sea locked" data-sea="${k}"><span class="pic">${seaPic(s, '还没认识的深海生物')}</span><h3>？？？</h3></button>`).join('') +
     '<p class="progress" id="speechNote"></p>';
@@ -767,9 +767,18 @@ function playMath() {
     });
   }
 
+  // 抽一张深海卡片：half 0 抽前一半，1 抽后一半；可能抽到已经有的
+  let prizes = '';
+  function award(half, what) {
+    const k = half * SEA_HALF + Math.floor(Math.random() * (half ? SEA.length - SEA_HALF : SEA_HALF)), had = state.sea.includes(k);
+    if (!had) { state.sea.push(k); save(); }
+    const html = `<p class="hint">🌊 ${what}连续答对 ${MATH_STREAK} 题！${had ? '你又遇到了一位老朋友：' : `你认识了一种新的深海生物（${state.sea.length} / ${SEA.length}）：`}</p>${seaCardHtml(k)}`;
+    prizes += html;
+    return html;
+  }
   function two() {
     if (streak === MATH_STREAK) return levelUp();
-    if (asked === MATH_MAX2) return finish(summary() + `<br>连续 ${MATH_STREAK} 题一次算对，就能挑战三个数的运算。`);
+    if (asked === MATH_MAX2) return finish(summary() + `<br>连续 ${MATH_STREAK} 题一次算对，就能赢得深海卡片，还能挑战三个数的运算。`);
     const animal = sample(ANIMALS, 1)[0], add = Math.random() < 0.5;
     const a = add ? rand(1, 9) : rand(2, 10), b = add ? rand(1, 10 - a) : rand(1, a);
     const pics = (n, cls) => Array.from({ length: n }, (_, k) =>
@@ -785,8 +794,9 @@ function playMath() {
   function levelUp() {
     reset();
     beep(880);
-    app.innerHTML = `<p class="hint">🚀 连续答对 ${MATH_STREAK} 题，升级了！</p>
-      <p class="msg">现在来算三个数。方法是：<b>从左往右，一步一步算</b>。<br>先算前两个数，得到一个新的数；再用这个新的数和第三个数算。</p>
+    app.innerHTML = `${award(0, '两个数的运算')}
+      <p class="hint">🚀 升级了！现在来算三个数</p>
+      <p class="msg">方法是：<b>从左往右，一步一步算</b>。<br>先算前两个数，得到一个新的数；再用这个新的数和第三个数算。</p>
       <div class="chain"><b>3</b><i>+ 2 ➜</i><b>5</b><i>− 1 ➜</i><b>4</b></div>
       <p class="equation">3 + 2 − 1 = 4</p>
       <p><button class="primary" id="start">我来试试</button></p>`;
@@ -813,27 +823,20 @@ function playMath() {
     }, () => {
       reset();
       app.innerHTML = `<p class="hint">你学会了！</p><p class="equation">${eq3(t)} = ${t.r}</p>
-        <p class="msg">接下来自己算。连续 ${MATH_STREAK} 题一次算对，会有隐藏的奖励。</p>
+        <p class="msg">接下来自己算。连续 ${MATH_STREAK} 题一次算对，还能再赢一张深海卡片。</p>
         <p><button class="primary" id="start">开始</button></p>`;
       document.getElementById('start').onclick = three;
     }));
   }
   function three() {
-    if (streak3 === MATH_STREAK) return reward();
-    if (asked3 === MATH_MAX3) return finish(summary() + `<br>三个数的运算再练一练，连续 ${MATH_STREAK} 题一次算对就有隐藏奖励。`);
+    if (streak3 === MATH_STREAK) { award(1, '三个数的运算'); return finish(summary(), prizes); }
+    if (asked3 === MATH_MAX3) return finish(summary() + `<br>三个数的运算再练一练，连续 ${MATH_STREAK} 题一次算对就能再赢一张深海卡片。`, prizes);
     const t = make3();
     ask({
       progress: `三个数 第 ${asked3 + 1} 题　连续答对 ${stars(streak3)}`, story: story3(t), body: chain(t, false),
       eq: eq3(t), answer: t.r, wrong: `一步一步算：先算 ${t.a} ${sign(t.p)} ${t.b} = ${t.m}，再算 ${t.m} ${sign(t.q)} ${t.c}。`,
       onWrong: () => { const mid = document.getElementById('mid'); mid.textContent = t.m; mid.classList.remove('q'); },
     }, first => { asked3++; if (first) { firstTry++; streak3++; } else streak3 = 0; three(); });
-  }
-  function reward() {
-    const left = SEA.map((_, k) => k).filter(k => !state.sea.includes(k));
-    if (!left.length) return finish(summary(), '<p class="hint">🌊 你已经集齐了全部深海生物，太了不起了！</p>');
-    const k = sample(left, 1)[0];
-    state.sea.push(k);
-    finish(summary(), `<p class="hint">🌊 三个数的运算连续答对 ${MATH_STREAK} 题！你发现了一种隐藏的深海生物（${state.sea.length} / ${SEA.length}）：</p>${seaCardHtml(k)}`);
   }
   two();
 }
